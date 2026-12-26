@@ -163,7 +163,7 @@ Give the slug a value when you want to choose it. The package cleans it as it do
 | An empty slug, with the title <span dir="rtl">قیمت طلا</span> | `قیمت-طلا` |
 | A title without a letter or a digit, such as <span dir="rtl">؟!</span> |  |
 
-The last one isn't saved. The error is a 422 response, and says: `the title of the Post has no letters or digits to make a slug of`.
+The last one isn't saved, and the error is a 422 response. In PHP it is a validation error on the `title` field, so a form shows it beside the title.
 
 ### Rows that are already there {#existing}
 

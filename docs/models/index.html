@@ -167,7 +167,7 @@
 <td></td>
 </tr>
 </tbody></table></div>
-<p>The last one isn&#39;t saved. The error is a 422 response, and says: <code dir="ltr">the title of the Post has no letters or digits to make a slug of</code>.</p>
+<p>The last one isn&#39;t saved, and the error is a 422 response. In PHP it is a validation error on the <code dir="ltr">title</code> field, so a form shows it beside the title.</p>
 <h2 id="existing"><a href="#existing">Rows that are already there</a></h2>
 <p>A row that was saved before the package has no slug. Write an empty slug to it, and the package makes one from its columns. The same call makes a new slug for a row whose title changed.</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">update!(post { slug: <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">new</span>() }).<span class="hljs-keyword">await</span>?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">model.Update(ctx, &amp;post, db.Values{<span class="hljs-string">&quot;slug&quot;</span>: <span class="hljs-string">&quot;&quot;</span>})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-variable">$post</span>-&gt;<span class="hljs-title function_ invoke__">update</span>([<span class="hljs-string">&#x27;slug&#x27;</span> =&gt; <span class="hljs-literal">null</span>]);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
