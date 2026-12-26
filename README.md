@@ -161,4 +161,4 @@ A new word changes only the slugs that are made after it.
 
 ## License
 
-[MIT](LICENSE)
+A [Spirket](https://spirket.github.io) package, made by [Morteza Negahi](https://github.com/m-negahi). [MIT](LICENSE).
