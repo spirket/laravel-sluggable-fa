@@ -1,0 +1,34 @@
+[package]
+name = "laravel-sluggable-fa"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+authors = ["Morteza Negahi"]
+description = "URL slugs from Persian text for Laravel Rust models: Persian letters or Finglish, one slug for every keyboard."
+license = "MIT"
+repository = "https://github.com/spirket/laravel-sluggable-fa"
+keywords = ["laravel", "slug", "persian", "farsi", "finglish"]
+categories = ["internationalization", "text-processing", "web-programming"]
+readme = "README.md"
+exclude = ["go.mod", "testdata", "tests"]
+
+[package.metadata.docs.rs]
+features = ["database-sqlite"]
+
+[features]
+# The application enables its database's driver. These only pass it on, to build this crate by itself.
+database-sqlite = ["laravel-rust/database-sqlite"]
+database-postgres = ["laravel-rust/database-postgres"]
+database-mysql = ["laravel-rust/database-mysql"]
+
+[dependencies]
+laravel-rust = { version = ">=0.5, <0.7", default-features = false, features = ["database"] }
+serde_json = "1"
+
+[dev-dependencies]
+laravel-rust = { version = ">=0.5, <0.7", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

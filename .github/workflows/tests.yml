@@ -1,0 +1,77 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  SLUG_TEST_POSTGRES_URL: postgres://postgres:secret@127.0.0.1:5432/slug?sslmode=disable
+  SLUG_TEST_MYSQL_URL: mysql://root:secret@127.0.0.1:3306/slug
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    services: &services
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: secret, POSTGRES_DB: slug }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_ROOT_PASSWORD: secret, MYSQL_DATABASE: slug }
+        ports: ["3306:3306"]
+        options: --health-cmd "mysqladmin ping -psecret" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  rust:
+    runs-on: ubuntu-latest
+    services: *services
+    defaults:
+      run: { working-directory: rust }
+    steps:
+      - uses: actions/checkout@v5
+      # A fixed version, because each new clippy brings new warnings, which would fail a commit that passed.
+      - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt && rustup default 1.101.0
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo doc --no-deps --features database-sqlite
+        env: { RUSTDOCFLAGS: -D warnings }
+
+  php:
+    runs-on: ubuntu-latest
+    services: *services
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: "8.1", laravel: "10" }
+          - { php: "8.2", laravel: "11" }
+          - { php: "8.4", laravel: "12" }
+          - { php: "8.5", laravel: "13" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ matrix.php }}", extensions: "mbstring, pdo_sqlite, pdo_pgsql, pdo_mysql", coverage: none }
+      # Composer refuses these versions for their security advisories. They still have users, so they are tested, and only here.
+      - if: matrix.laravel == '10' || matrix.laravel == '11'
+        run: composer config --global policy.advisories.block false
+      - run: composer update --no-interaction --no-progress --with "laravel/framework:^${{ matrix.laravel }}"
+      - run: composer test
+      - run: composer test -- --filter ModelsTest
+        env: { SLUG_TEST_DATABASE_URL: "pgsql://postgres:secret@127.0.0.1:5432/slug" }
+      - run: composer test -- --filter ModelsTest
+        env: { SLUG_TEST_DATABASE_URL: "mysql://root:secret@127.0.0.1:3306/slug" }
+      - if: matrix.laravel == '13'
+        run: composer analyse && composer format -- --test

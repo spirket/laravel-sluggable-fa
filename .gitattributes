@@ -1,0 +1,14 @@
+# What Composer leaves out of the PHP package. Go and Cargo ignore these lines.
+# Laravel Boost offers the skill in resources/boost to AI agents.
+/* export-ignore
+/composer.json -export-ignore
+/LICENSE -export-ignore
+/README.md -export-ignore
+/php -export-ignore
+/resources -export-ignore
+/php/tests export-ignore
+/php/tools export-ignore
+/php/*.xml export-ignore
+/php/*.neon export-ignore
+/php/pint.json export-ignore
+/php/go.mod export-ignore

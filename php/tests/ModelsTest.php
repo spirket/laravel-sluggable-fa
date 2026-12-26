@@ -1,0 +1,149 @@
+<?php
+
+namespace Negahi\Sluggable\Tests;
+
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
+use Negahi\Sluggable\Tests\Models\Post;
+use Negahi\Sluggable\Tests\Models\Product;
+
+final class ModelsTest extends TestCase
+{
+    protected function defineEnvironment($app): void
+    {
+        $url = getenv('SLUG_TEST_DATABASE_URL') ?: null;
+        $app['config']->set('database.default', 'slug');
+        $app['config']->set('database.connections.slug', $url === null
+            ? ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']
+            : ['url' => $url, 'driver' => strstr($url, ':', true), 'prefix' => '', 'charset' => str_starts_with($url, 'pgsql') ? 'utf8' : 'utf8mb4']);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Schema::dropIfExists('posts');
+        Schema::create('posts', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->softDeletes();
+        });
+        Schema::dropIfExists('products');
+        Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->string('name');
+            $table->string('brand')->nullable();
+            $table->string('link')->nullable();
+            $table->unique(['shop_id', 'link']);
+        });
+    }
+
+    private static function add(string $title, ?string $slug = null): Post
+    {
+        return Post::create(['title' => $title, 'slug' => $slug]);
+    }
+
+    public function test_creating(): void
+    {
+        $this->assertSame('کتاب-های-تاریخی', self::add('كتاب‌هاي تاريخي')->slug);
+        $this->assertSame('کتاب-های-تاریخی-2', self::add('کتاب‌های تاریخی')->slug);
+        $this->assertSame('کتاب-های-تاریخی-3', self::add('کتاب های تاریخی!')->slug);
+        $this->assertSame('کتاب-های', self::add('کتاب های')->slug);
+        $this->assertSame('قیمت-امروز-طلا', self::add('طلا', 'قيمت امروز/طلا')->slug);
+        $this->assertSame('قیمت-امروز-طلا-2', self::add('طلا', 'قیمت-امروز-طلا')->slug);
+    }
+
+    public function test_a_title_without_letters_is_a_validation_error(): void
+    {
+        try {
+            self::add('؟!');
+            $this->fail('It was saved.');
+        } catch (ValidationException $error) {
+            $this->assertSame(['title' => ['The title has no letters or digits to make a link of.']], $error->errors());
+        }
+    }
+
+    public function test_the_collation_of_the_database(): void
+    {
+        foreach (['آب', 'اب', 'مسئله', 'مسیله', 'آب', 'اب'] as $title) {
+            self::add($title);
+        }
+        $this->assertSame(6, Post::count());
+    }
+
+    public function test_many_rows_with_one_title(): void
+    {
+        for ($number = 1; $number <= 25; $number++) {
+            $this->assertSame($number === 1 ? 'طلا' : "طلا-$number", self::add('طلا')->slug);
+        }
+    }
+
+    public function test_a_deleted_row_keeps_its_slug(): void
+    {
+        $gold = self::add('طلا');
+        $gold->delete();
+        $this->assertSame('طلا-2', self::add('طلا')->slug);
+        $gold->restore();
+        $this->assertSame('طلا', $gold->fresh()?->slug);
+    }
+
+    public function test_updating(): void
+    {
+        self::add('نقره');
+        $gold = self::add('طلا');
+
+        $gold->update(['title' => 'سکه']);
+        $this->assertSame('طلا', $gold->slug);
+        $gold->update(['slug' => 'نقره']);
+        $this->assertSame('نقره-2', $gold->slug);
+        $gold->update(['slug' => 'سكه بهار']);
+        $this->assertSame('سکه-بهار', $gold->slug);
+        $gold->update(['slug' => null]);
+        $this->assertSame('سکه', $gold->fresh()?->slug);
+
+        $partial = Post::select('id', 'title')->findOrFail($gold->id);
+        $partial->update(['title' => 'نقره']);
+        $this->assertSame('سکه', $partial->fresh()?->slug);
+    }
+
+    public function test_on_update_and_scope(): void
+    {
+        $create = static fn (?int $shop, string $name, ?string $brand = 'Apple'): Product => Product::create(['shop_id' => $shop, 'name' => $name, 'brand' => $brand]);
+
+        $this->assertSame('gooshi-apple', $create(1, 'گوشی')->link);
+        $this->assertSame('gooshi-apple', $create(2, 'گوشی')->link);
+        $this->assertSame('gooshi-apple', $create(null, 'گوشی')->link);
+        $this->assertSame('gooshi-apple-2', $create(null, 'گوشی')->link);
+        $phone = $create(1, 'گوشی');
+        $this->assertSame('gooshi-apple-2', $phone->link);
+
+        $phone->update(['name' => 'گوشي']);
+        $this->assertSame('gooshi-apple-2', $phone->link);
+        $phone->update(['name' => 'ساعت']);
+        $this->assertSame('saat-apple', $phone->link);
+        $phone->update(['brand' => null]);
+        $this->assertSame('saat', $phone->link);
+        $phone->update(['name' => 'کیف', 'link' => 'طلا']);
+        $this->assertSame('tala', $phone->link);
+
+        $long = 'abcdefghijklmnopqrstuvwxyz';
+        $this->assertSame('abcdefghijklmnopqrst', $create(1, $long, null)->link);
+        $this->assertSame('abcdefghijklmnopqr-2', $create(1, $long, null)->link);
+        $this->assertSame('abcdefghijklmnopqr-3', $create(1, $long, null)->link);
+    }
+
+    public function test_finding(): void
+    {
+        $books = self::add('کتاب‌های تاریخی');
+        foreach (['کتاب-های-تاریخی', 'كتاب-هاي-تاريخي', 'کتاب‌های-تاریخی'] as $slug) {
+            $this->assertSame($books->id, Post::findBySlug($slug)?->id);
+        }
+        foreach (['طلا', '', '!'] as $slug) {
+            $this->assertNull(Post::findBySlug($slug));
+        }
+        $this->assertNull(Post::findBySlug((string) $books->slug, Post::where('title', 'طلا')));
+    }
+}
