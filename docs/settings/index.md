@@ -12,9 +12,56 @@ Choose the style, the separator, and the length for the whole application.
 
 ## In code
 
-Two more are set in code: Persian digits, and your own Finglish words. In Go, use `slug.New(func(cfg *slug.Config) { ... })`. In Rust, use the `SluggableConfig` section. In PHP, use `config/sluggable-fa.php`, which this command publishes:
+Two more are set in code: Persian digits, and your own Finglish words. In PHP, this command makes the file: `php artisan vendor:publish --tag=sluggable-fa-config`.
 
-```sh
-php artisan vendor:publish --tag=sluggable-fa-config
+```go
+slug.New(func(cfg *slug.Config) {
+	cfg.PersianDigits = true
+	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
+})
+```
+
+```rust
+use laravel::Application;
+use laravel_sluggable_fa::SluggableConfig;
+
+Application::configure().with_config(|config, _env| {
+    let slugs = config.section_mut::<SluggableConfig>();
+    slugs.persian_digits = true;
+    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+    slugs.words.insert("راحت".into(), "rahat".into());
+});
+```
+
+```php
+// config/sluggable-fa.php
+return [
+    'persian_digits' => true,
+    'words' => ['دیجی‌کالا' => 'digikala', 'راحت' => 'rahat'],
+];
+```
+
+| Text | Without | With `PersianDigits` |
+| --- | --- | --- |
+| <span dir="rtl">قیمت طلا در 1405</span> | `قیمت-طلا-در-1405` | `قیمت-طلا-در-۱۴۰۵` |
+
+A Finglish slug always has Latin digits.
+
+## A wrong setting
+
+The application doesn't start with a setting that can't be used, and the error names it: a style other than `persian` and `finglish`, a separator other than `-` and `_`, or a length under 10.
+
+## Outside a Laravel application
+
+A command line program or a script that doesn't install the package can set the same settings once, when it starts:
+
+```go
+err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: 80})
+```
+
+```rust
+use laravel_sluggable_fa::{SluggableConfig, configure};
+
+configure(SluggableConfig { style: "finglish".into(), max_length: 80, ..Default::default() })?;
 ```
 

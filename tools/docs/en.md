@@ -99,12 +99,87 @@ class Post extends Model
 }
 ```
 
+### The table {#table}
+
+The slug is a text column with a unique index.
+
+```go
+schema.Create(ctx, "posts", func(table *schema.Blueprint) {
+	table.ID()
+	table.String("title")
+	table.String("slug").Unique()
+})
+```
+
+```rust
+tx.schema()
+    .create("posts", |table| {
+        table.id();
+        table.string("title");
+        table.string("slug").unique();
+    })
+    .await?;
+```
+
+```php
+Schema::create('posts', function (Blueprint $table) {
+    $table->id();
+    $table->string('title');
+    $table->string('slug')->unique();
+});
+```
+
+With a scope, the index has the scope's column too:
+
+```go
+table.Unique("shop_id", "slug")
+```
+
+```rust
+table.unique(["shop_id", "slug"]);
+```
+
+```php
+$table->unique(['shop_id', 'slug']);
+```
+
+The column can also be one that takes `NULL`: a `*string` in Go, an `Option<String>` in Rust, and a nullable column in PHP.
+
 ### What is saved {#saved}
 
 - A second row with the same title gets `-2`, then `-3`, and so on.
 - A slug that you set yourself is cleaned and made unique too. An empty one is made from the title.
 - A title without any letter or digit isn't saved: the error is a 422 response.
 - A link stays the same when the title changes, unless `OnUpdate` is on.
+
+### A slug of your own {#own}
+
+Give the slug a value when you want to choose it. The package cleans it as it does a title, and keeps it unique.
+
+| You write | Saved slug |
+| --- | --- |
+| The slug <span dir="rtl">طلاي امروز!</span> | `طلای-امروز` |
+| The same slug for another row | `طلای-امروز-2` |
+| An empty slug, with the title <span dir="rtl">قیمت طلا</span> | `قیمت-طلا` |
+| A title without a letter or a digit, such as <span dir="rtl">؟!</span> |  |
+
+The last one isn't saved. The error is a 422 response, and says: `the title of the Post has no letters or digits to make a slug of`.
+
+### Rows that are already there {#existing}
+
+A row that was saved before the package has no slug. Write an empty slug to it, and the package makes one from its columns. The same call makes a new slug for a row whose title changed.
+
+```go
+model.Update(ctx, &post, db.Values{"slug": ""})
+```
+
+```rust
+update!(post { slug: String::new() }).await?;
+```
+
+```php
+$post->update(['slug' => null]);
+```
 
 ### Options {#options}
 
@@ -285,7 +360,32 @@ $post = Post::findBySlug($text);
 
 ### With a scope {#scope}
 
-With a scope, limit the rows as well: `slug.Find` takes functions that change the query, `find_in` takes a query, and `findBySlug` takes one as its second argument.
+With a scope, limit the rows as well, or a slug of another shop can be found:
+
+```go
+post, err := slug.Find[Post](ctx, text, func(query *model.Builder[Post]) *model.Builder[Post] {
+	return query.WhereEq("shop_id", shop.ID)
+})
+```
+
+```rust
+let products = Product::query().filter(Product::shop_id.eq(shop.id));
+let product = Product::slugs().find_in(products, &text).await?;
+```
+
+```php
+$product = Product::findBySlug($text, Product::where('shop_id', $shop->id));
+```
+
+### When nothing is found {#none}
+
+A text without any letter or digit finds nothing, and neither does a slug that no row has.
+
+|  | Nothing found |
+| --- | --- |
+| **Go** | an error that is a `*db.NotFoundError`, as `model.Find` returns |
+| **Rust** | `None` |
+| **PHP** | `null` |
 
 ## Text without a model {#text}
 
@@ -318,6 +418,23 @@ Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 
 Arabic <span dir="rtl">ي</span> and <span dir="rtl">ك</span>, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug.
 
+### More titles {#more}
+
+These are from the tests that Go, Rust, and PHP share.
+
+| Title | Persian style | Finglish style |
+| --- | --- | --- |
+| <span dir="rtl">خرید گوشی سامسونگ Galaxy S25</span> | `خرید-گوشی-سامسونگ-galaxy-s25` | `kharid-gooshi-samsung-galaxy-s25` |
+| <span dir="rtl">۵۰٪ تخفیف ویژه!</span> | `50-تخفیف-ویژه` | `50-takhfif-vije` |
+| <span dir="rtl">می‌روم به خانه</span> | `می-روم-به-خانه` | `mi-rom-be-khane` |
+| <span dir="rtl">خانه‌ی ما</span> | `خانه-ما` | `khane-ma` |
+| <span dir="rtl">مسئله و پاسخ مؤثر</span> | `مسئله-و-پاسخ-موثر` | `masale-va-pasokh-moaser` |
+| <span dir="rtl">Café Straße</span> | `cafe-strasse` | `cafe-strasse` |
+
+### Long titles {#length}
+
+A slug has at most 200 characters unless the settings say otherwise. It is cut after a whole word, and never in the middle of one when a shorter cut is possible.
+
 ## Settings {#settings}
 
 > Choose the style, the separator, and the length for the whole application.
@@ -332,10 +449,57 @@ Arabic <span dir="rtl">ي</span> and <span dir="rtl">ك</span>, half-spaces, vow
 
 ### In code {#code}
 
-Two more are set in code: Persian digits, and your own Finglish words. In Go, use `slug.New(func(cfg *slug.Config) { ... })`. In Rust, use the `SluggableConfig` section. In PHP, use `config/sluggable-fa.php`, which this command publishes:
+Two more are set in code: Persian digits, and your own Finglish words. In PHP, this command makes the file: `php artisan vendor:publish --tag=sluggable-fa-config`.
 
-```sh
-php artisan vendor:publish --tag=sluggable-fa-config
+```go
+slug.New(func(cfg *slug.Config) {
+	cfg.PersianDigits = true
+	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
+})
+```
+
+```rust
+use laravel::Application;
+use laravel_sluggable_fa::SluggableConfig;
+
+Application::configure().with_config(|config, _env| {
+    let slugs = config.section_mut::<SluggableConfig>();
+    slugs.persian_digits = true;
+    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+    slugs.words.insert("راحت".into(), "rahat".into());
+});
+```
+
+```php
+// config/sluggable-fa.php
+return [
+    'persian_digits' => true,
+    'words' => ['دیجی‌کالا' => 'digikala', 'راحت' => 'rahat'],
+];
+```
+
+| Text | Without | With `PersianDigits` |
+| --- | --- | --- |
+| <span dir="rtl">قیمت طلا در 1405</span> | `قیمت-طلا-در-1405` | `قیمت-طلا-در-۱۴۰۵` |
+
+A Finglish slug always has Latin digits.
+
+### A wrong setting {#wrong}
+
+The application doesn't start with a setting that can't be used, and the error names it: a style other than `persian` and `finglish`, a separator other than `-` and `_`, or a length under 10.
+
+### Outside a Laravel application {#outside}
+
+A command line program or a script that doesn't install the package can set the same settings once, when it starts:
+
+```go
+err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: 80})
+```
+
+```rust
+use laravel_sluggable_fa::{SluggableConfig, configure};
+
+configure(SluggableConfig { style: "finglish".into(), max_length: 80, ..Default::default() })?;
 ```
 
 ## Finglish {#finglish}
@@ -348,15 +512,40 @@ Persian doesn't write its short vowels, so no program can spell every word corre
 
 ### Your own words {#words}
 
-Add the names that matter to you, such as brands. A key can have several words:
+Add the names that matter to you, such as brands. A key can have several words, and an Arabic keyboard's letters in a key are the same as the Persian ones.
 
 ```go
 slug.New(func(cfg *slug.Config) {
+	cfg.PersianDigits = true
 	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
 })
 ```
 
-A new word changes only the slugs that are made after it.
+```rust
+use laravel::Application;
+use laravel_sluggable_fa::SluggableConfig;
+
+Application::configure().with_config(|config, _env| {
+    let slugs = config.section_mut::<SluggableConfig>();
+    slugs.persian_digits = true;
+    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+    slugs.words.insert("راحت".into(), "rahat".into());
+});
+```
+
+```php
+// config/sluggable-fa.php
+return [
+    'persian_digits' => true,
+    'words' => ['دیجی‌کالا' => 'digikala', 'راحت' => 'rahat'],
+];
+```
+
+| Text | Without the words | With them |
+| --- | --- | --- |
+| <span dir="rtl">خرید راحت از دیجی‌کالا</span> | `kharid-raht-az-diji-kala` | `kharid-rahat-az-digikala` |
+
+A new word changes only the slugs that are made after it. A word or a spelling without any letter or digit is an error when the application starts.
 
 ## Good to know {#limits}
 

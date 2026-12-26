@@ -33,6 +33,6 @@ PostgreSQL and MySQL are tested only when `SLUG_TEST_POSTGRES_URL` and `SLUG_TES
 - After you change `words.json`, copy it to `rust/` and run `composer resources`.
 - A slug's own slug is itself. Links are saved in databases, so a change that gives an old title a new slug belongs in the changelog.
 - The database decides whether two slugs are equal, never the code, because collations differ.
-- Write each change of the guide in `README.md` and `README.fa.md`, and in `tools/docs/en.md` and `fa.md`. Never edit a page in `docs/`: edit `tools/docs/` and build.
+- The README is the short guide, and the site is the whole one. Write each change of the guide in `tools/docs/en.md` and `fa.md`, and in `README.md` and `README.fa.md` when it is about something they cover. Never edit a page in `docs/`: edit `tools/docs/` and build.
 - `docs/` and `tools/` have a `go.mod` only to keep them out of the module that Go downloads.
 - Don't publish, tag, or change a version. The maintainer does that.

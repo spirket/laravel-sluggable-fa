@@ -99,12 +99,87 @@ class Post extends Model
 }
 ```
 
+### جدول {#table}
+
+اسلاگ یک ستون متنی با ایندکس یکتاست.
+
+```go
+schema.Create(ctx, "posts", func(table *schema.Blueprint) {
+	table.ID()
+	table.String("title")
+	table.String("slug").Unique()
+})
+```
+
+```rust
+tx.schema()
+    .create("posts", |table| {
+        table.id();
+        table.string("title");
+        table.string("slug").unique();
+    })
+    .await?;
+```
+
+```php
+Schema::create('posts', function (Blueprint $table) {
+    $table->id();
+    $table->string('title');
+    $table->string('slug')->unique();
+});
+```
+
+اگر `scope` دارید، ستون آن هم در ایندکس می‌آید:
+
+```go
+table.Unique("shop_id", "slug")
+```
+
+```rust
+table.unique(["shop_id", "slug"]);
+```
+
+```php
+$table->unique(['shop_id', 'slug']);
+```
+
+ستون می‌تواند `NULL` هم بپذیرد: در Go یک `*string`، در Rust یک `Option<String>` و در PHP یک ستون nullable.
+
 ### چه چیزی ذخیره می‌شود {#saved}
 
 - ردیف دوم با همان عنوان `-2` می‌گیرد، بعدی `-3` و همین‌طور تا آخر.
 - اسلاگی که خودتان بدهید هم تمیز و یکتا می‌شود. اگر خالی باشد، از عنوان ساخته می‌شود.
 - عنوانی که هیچ حرف و رقمی ندارد ذخیره نمی‌شود و پاسخ خطای 422 است.
 - با تغییر عنوان، لینک عوض نمی‌شود، مگر `OnUpdate` روشن باشد.
+
+### اسلاگ دلخواه {#own}
+
+اگر می‌خواهید اسلاگ را خودتان انتخاب کنید، به آن مقدار بدهید. پکیج آن را مثل عنوان تمیز می‌کند و یکتا نگه می‌دارد.
+
+| شما می‌نویسید | اسلاگ ذخیره‌شده |
+| --- | --- |
+| اسلاگ «طلاي امروز!» | `طلای-امروز` |
+| همان اسلاگ برای ردیف دیگر | `طلای-امروز-2` |
+| اسلاگ خالی، با عنوان «قیمت طلا» | `قیمت-طلا` |
+| عنوانی بدون حرف و رقم، مثل «؟!» |  |
+
+آخری ذخیره نمی‌شود. خطا یک پاسخ 422 است با این متن: `the title of the Post has no letters or digits to make a slug of`.
+
+### ردیف‌هایی که از قبل هستند {#existing}
+
+ردیفی که قبل از نصب پکیج ذخیره شده اسلاگ ندارد. یک اسلاگ خالی در آن بنویسید تا پکیج از ستون‌هایش اسلاگ بسازد. همین کار برای ردیفی که عنوانش عوض شده هم اسلاگ تازه می‌سازد.
+
+```go
+model.Update(ctx, &post, db.Values{"slug": ""})
+```
+
+```rust
+update!(post { slug: String::new() }).await?;
+```
+
+```php
+$post->update(['slug' => null]);
+```
 
 ### گزینه‌ها {#options}
 
@@ -285,7 +360,32 @@ $post = Post::findBySlug($text);
 
 ### با scope {#scope}
 
-اگر `scope` دارید، ردیف‌ها را هم محدود کنید: `slug.Find` تابع‌هایی می‌گیرد که کوئری را تغییر می‌دهند، `find_in` یک کوئری می‌گیرد و آرگومان دوم `findBySlug` هم کوئری است.
+اگر `scope` دارید، ردیف‌ها را هم محدود کنید، وگرنه ممکن است اسلاگ فروشگاه دیگری پیدا شود:
+
+```go
+post, err := slug.Find[Post](ctx, text, func(query *model.Builder[Post]) *model.Builder[Post] {
+	return query.WhereEq("shop_id", shop.ID)
+})
+```
+
+```rust
+let products = Product::query().filter(Product::shop_id.eq(shop.id));
+let product = Product::slugs().find_in(products, &text).await?;
+```
+
+```php
+$product = Product::findBySlug($text, Product::where('shop_id', $shop->id));
+```
+
+### وقتی چیزی پیدا نمی‌شود {#none}
+
+متنی که حرف و رقم ندارد چیزی پیدا نمی‌کند، و اسلاگی که هیچ ردیفی ندارد هم همین‌طور.
+
+|  | پیدا نشد |
+| --- | --- |
+| **Go** | خطایی از نوع `*db.NotFoundError`، مثل `model.Find` |
+| **Rust** | `None` |
+| **PHP** | `null` |
 
 ## متن بدون مدل {#text}
 
@@ -318,6 +418,23 @@ Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 
 «ي» و «ك» عربی، نیم‌فاصله، اِعراب و رقم فارسی یا عربی اسلاگ را عوض نمی‌کنند.
 
+### عنوان‌های بیشتر {#more}
+
+این‌ها از تست‌هایی هستند که Go، Rust و PHP مشترک دارند.
+
+| عنوان | با حروف فارسی | فینگلیش |
+| --- | --- | --- |
+| خرید گوشی سامسونگ Galaxy S25 | `خرید-گوشی-سامسونگ-galaxy-s25` | `kharid-gooshi-samsung-galaxy-s25` |
+| ۵۰٪ تخفیف ویژه! | `50-تخفیف-ویژه` | `50-takhfif-vije` |
+| می‌روم به خانه | `می-روم-به-خانه` | `mi-rom-be-khane` |
+| خانه‌ی ما | `خانه-ما` | `khane-ma` |
+| مسئله و پاسخ مؤثر | `مسئله-و-پاسخ-موثر` | `masale-va-pasokh-moaser` |
+| Café Straße | `cafe-strasse` | `cafe-strasse` |
+
+### عنوان‌های بلند {#length}
+
+اسلاگ حداکثر ۲۰۰ حرف دارد، مگر تنظیمات چیز دیگری بگوید. بعد از یک کلمه‌ی کامل بریده می‌شود و تا وقتی برش کوتاه‌تری ممکن است، وسط کلمه بریده نمی‌شود.
+
 ## تنظیمات {#settings}
 
 > سبک، جداکننده و طول اسلاگ را برای کل برنامه انتخاب کنید.
@@ -332,10 +449,57 @@ Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 
 ### در کد {#code}
 
-دو تنظیم دیگر در کد هستند: رقم فارسی و کلمه‌های فینگلیش خودتان. در Go با `slug.New(func(cfg *slug.Config) { ... })`، در Rust با بخش `SluggableConfig` و در PHP با فایل `config/sluggable-fa.php` که این دستور آن را می‌سازد:
+دو تنظیم دیگر در کد هستند: رقم فارسی و کلمه‌های فینگلیش خودتان. در PHP این دستور فایل را می‌سازد: `php artisan vendor:publish --tag=sluggable-fa-config`.
 
-```sh
-php artisan vendor:publish --tag=sluggable-fa-config
+```go
+slug.New(func(cfg *slug.Config) {
+	cfg.PersianDigits = true
+	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
+})
+```
+
+```rust
+use laravel::Application;
+use laravel_sluggable_fa::SluggableConfig;
+
+Application::configure().with_config(|config, _env| {
+    let slugs = config.section_mut::<SluggableConfig>();
+    slugs.persian_digits = true;
+    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+    slugs.words.insert("راحت".into(), "rahat".into());
+});
+```
+
+```php
+// config/sluggable-fa.php
+return [
+    'persian_digits' => true,
+    'words' => ['دیجی‌کالا' => 'digikala', 'راحت' => 'rahat'],
+];
+```
+
+| متن | بدون آن | با `PersianDigits` |
+| --- | --- | --- |
+| «قیمت طلا در 1405» | `قیمت-طلا-در-1405` | `قیمت-طلا-در-۱۴۰۵` |
+
+اسلاگ فینگلیش همیشه رقم لاتین دارد.
+
+### تنظیم اشتباه {#wrong}
+
+برنامه با تنظیمی که قابل استفاده نیست بالا نمی‌آید و خطا نام آن را می‌گوید: سبکی جز `persian` و `finglish`، جداکننده‌ای جز `-` و `_`، یا طول کمتر از ۱۰.
+
+### بیرون از برنامه‌ی لاراول {#outside}
+
+یک برنامه‌ی خط فرمان یا اسکریپت که پکیج را نصب نمی‌کند می‌تواند همین تنظیمات را یک بار، هنگام شروع، بدهد:
+
+```go
+err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: 80})
+```
+
+```rust
+use laravel_sluggable_fa::{SluggableConfig, configure};
+
+configure(SluggableConfig { style: "finglish".into(), max_length: 80, ..Default::default() })?;
 ```
 
 ## فینگلیش {#finglish}
@@ -348,15 +512,40 @@ php artisan vendor:publish --tag=sluggable-fa-config
 
 ### کلمه‌های خودتان {#words}
 
-نام‌های مهم خودتان، مثل برندها، را اضافه کنید. هر کلید می‌تواند چند کلمه باشد:
+نام‌های مهم خودتان، مثل برندها، را اضافه کنید. هر کلید می‌تواند چند کلمه باشد و حروف کیبورد عربی در کلید با حروف فارسی یکی هستند.
 
 ```go
 slug.New(func(cfg *slug.Config) {
+	cfg.PersianDigits = true
 	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
 })
 ```
 
-کلمه‌ی تازه فقط روی اسلاگ‌هایی اثر دارد که بعد از آن ساخته می‌شوند.
+```rust
+use laravel::Application;
+use laravel_sluggable_fa::SluggableConfig;
+
+Application::configure().with_config(|config, _env| {
+    let slugs = config.section_mut::<SluggableConfig>();
+    slugs.persian_digits = true;
+    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+    slugs.words.insert("راحت".into(), "rahat".into());
+});
+```
+
+```php
+// config/sluggable-fa.php
+return [
+    'persian_digits' => true,
+    'words' => ['دیجی‌کالا' => 'digikala', 'راحت' => 'rahat'],
+];
+```
+
+| متن | بدون کلمه‌ها | با کلمه‌ها |
+| --- | --- | --- |
+| «خرید راحت از دیجی‌کالا» | `kharid-raht-az-diji-kala` | `kharid-rahat-az-digikala` |
+
+کلمه‌ی تازه فقط روی اسلاگ‌هایی اثر دارد که بعد از آن ساخته می‌شوند. کلمه یا املایی که حرف و رقم ندارد، هنگام شروع برنامه خطاست.
 
 ## خوب است بدانید {#limits}
 

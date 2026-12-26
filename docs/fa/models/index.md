@@ -68,12 +68,87 @@ class Post extends Model
 }
 ```
 
+## جدول
+
+اسلاگ یک ستون متنی با ایندکس یکتاست.
+
+```go
+schema.Create(ctx, "posts", func(table *schema.Blueprint) {
+	table.ID()
+	table.String("title")
+	table.String("slug").Unique()
+})
+```
+
+```rust
+tx.schema()
+    .create("posts", |table| {
+        table.id();
+        table.string("title");
+        table.string("slug").unique();
+    })
+    .await?;
+```
+
+```php
+Schema::create('posts', function (Blueprint $table) {
+    $table->id();
+    $table->string('title');
+    $table->string('slug')->unique();
+});
+```
+
+اگر `scope` دارید، ستون آن هم در ایندکس می‌آید:
+
+```go
+table.Unique("shop_id", "slug")
+```
+
+```rust
+table.unique(["shop_id", "slug"]);
+```
+
+```php
+$table->unique(['shop_id', 'slug']);
+```
+
+ستون می‌تواند `NULL` هم بپذیرد: در Go یک `*string`، در Rust یک `Option<String>` و در PHP یک ستون nullable.
+
 ## چه چیزی ذخیره می‌شود
 
 - ردیف دوم با همان عنوان `-2` می‌گیرد، بعدی `-3` و همین‌طور تا آخر.
 - اسلاگی که خودتان بدهید هم تمیز و یکتا می‌شود. اگر خالی باشد، از عنوان ساخته می‌شود.
 - عنوانی که هیچ حرف و رقمی ندارد ذخیره نمی‌شود و پاسخ خطای 422 است.
 - با تغییر عنوان، لینک عوض نمی‌شود، مگر `OnUpdate` روشن باشد.
+
+## اسلاگ دلخواه
+
+اگر می‌خواهید اسلاگ را خودتان انتخاب کنید، به آن مقدار بدهید. پکیج آن را مثل عنوان تمیز می‌کند و یکتا نگه می‌دارد.
+
+| شما می‌نویسید | اسلاگ ذخیره‌شده |
+| --- | --- |
+| اسلاگ «طلاي امروز!» | `طلای-امروز` |
+| همان اسلاگ برای ردیف دیگر | `طلای-امروز-2` |
+| اسلاگ خالی، با عنوان «قیمت طلا» | `قیمت-طلا` |
+| عنوانی بدون حرف و رقم، مثل «؟!» |  |
+
+آخری ذخیره نمی‌شود. خطا یک پاسخ 422 است با این متن: `the title of the Post has no letters or digits to make a slug of`.
+
+## ردیف‌هایی که از قبل هستند
+
+ردیفی که قبل از نصب پکیج ذخیره شده اسلاگ ندارد. یک اسلاگ خالی در آن بنویسید تا پکیج از ستون‌هایش اسلاگ بسازد. همین کار برای ردیفی که عنوانش عوض شده هم اسلاگ تازه می‌سازد.
+
+```go
+model.Update(ctx, &post, db.Values{"slug": ""})
+```
+
+```rust
+update!(post { slug: String::new() }).await?;
+```
+
+```php
+$post->update(['slug' => null]);
+```
 
 ## گزینه‌ها
 

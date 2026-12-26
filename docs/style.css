@@ -282,6 +282,8 @@ code[dir="rtl"], pre bdi { font-family: Vazirmatn, system-ui, sans-serif; font-v
 .add .more a { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.75rem; color: var(--ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--lamp); text-underline-offset: .35em; }
 @media (max-width: 60rem) { .add { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 40rem) { .titles button { min-block-size: 2.75rem; } }
+/* A slug wraps in a narrow table, so that the table fits the screen. */
+@media (max-width: 40rem) { .text td code { white-space: normal; overflow-wrap: anywhere; } .text :is(th, td) { padding-inline-end: .75rem; } }
 
 .steps { display: flex; justify-content: space-between; gap: 1rem; margin-block: 4.5rem 3rem; }
 .steps a:hover strong { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .3em; }

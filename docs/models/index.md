@@ -68,12 +68,87 @@ class Post extends Model
 }
 ```
 
+## The table
+
+The slug is a text column with a unique index.
+
+```go
+schema.Create(ctx, "posts", func(table *schema.Blueprint) {
+	table.ID()
+	table.String("title")
+	table.String("slug").Unique()
+})
+```
+
+```rust
+tx.schema()
+    .create("posts", |table| {
+        table.id();
+        table.string("title");
+        table.string("slug").unique();
+    })
+    .await?;
+```
+
+```php
+Schema::create('posts', function (Blueprint $table) {
+    $table->id();
+    $table->string('title');
+    $table->string('slug')->unique();
+});
+```
+
+With a scope, the index has the scope's column too:
+
+```go
+table.Unique("shop_id", "slug")
+```
+
+```rust
+table.unique(["shop_id", "slug"]);
+```
+
+```php
+$table->unique(['shop_id', 'slug']);
+```
+
+The column can also be one that takes `NULL`: a `*string` in Go, an `Option<String>` in Rust, and a nullable column in PHP.
+
 ## What is saved
 
 - A second row with the same title gets `-2`, then `-3`, and so on.
 - A slug that you set yourself is cleaned and made unique too. An empty one is made from the title.
 - A title without any letter or digit isn't saved: the error is a 422 response.
 - A link stays the same when the title changes, unless `OnUpdate` is on.
+
+## A slug of your own
+
+Give the slug a value when you want to choose it. The package cleans it as it does a title, and keeps it unique.
+
+| You write | Saved slug |
+| --- | --- |
+| The slug <span dir="rtl">طلاي امروز!</span> | `طلای-امروز` |
+| The same slug for another row | `طلای-امروز-2` |
+| An empty slug, with the title <span dir="rtl">قیمت طلا</span> | `قیمت-طلا` |
+| A title without a letter or a digit, such as <span dir="rtl">؟!</span> |  |
+
+The last one isn't saved. The error is a 422 response, and says: `the title of the Post has no letters or digits to make a slug of`.
+
+## Rows that are already there
+
+A row that was saved before the package has no slug. Write an empty slug to it, and the package makes one from its columns. The same call makes a new slug for a row whose title changed.
+
+```go
+model.Update(ctx, &post, db.Values{"slug": ""})
+```
+
+```rust
+update!(post { slug: String::new() }).await?;
+```
+
+```php
+$post->update(['slug' => null]);
+```
 
 ## Options
 
