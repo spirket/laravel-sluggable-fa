@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Make a slug from Persian text","description":"Make a slug from any text, in the style of the settings or in Finglish.","inLanguage":"en","url":"https://spirket.github.io/laravel-sluggable-fa/text/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/"},{"@type":"ListItem","position":2,"name":"Make a slug from Persian text","item":"https://spirket.github.io/laravel-sluggable-fa/text/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=493ad582">
+  <link rel="stylesheet" href="../style.css?v=ff48dc36">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=493ad582" defer></script>
+  <script src="../site.js?v=ff48dc36" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -62,9 +62,9 @@
       <p class="lead">Make a slug from any text, in the style of the settings or in Finglish.</p>
       <div class="text">
 <h2 id="call"><a href="#call">One call</a></h2>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
-<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>)     <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">slug.Make(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
-slug.Finglish(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>) <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">make</span>(<span class="hljs-string"><bdi>&#x27;كتابهاي تاريخي ۱۴۰۵&#x27;</bdi></span>);    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتاب‌هاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>)     <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">slug.Make(<span class="hljs-string"><bdi>&quot;كتاب‌هاي تاريخي ۱۴۰۵&quot;</bdi></span>)    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+slug.Finglish(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>) <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">make</span>(<span class="hljs-string"><bdi>&#x27;كتاب‌هاي تاريخي ۱۴۰۵&#x27;</bdi></span>);    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
 <span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&#x27;قیمت طلا در ۱۴۰۵&#x27;</bdi></span>); <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="examples"><a href="#examples">What a slug looks like</a></h2>
 <div class="table" tabindex="0"><table>

@@ -253,20 +253,35 @@ td:first-child code + code { margin-inline-start: .25rem; }
 td code { white-space: nowrap; }
 /* Persian letters join only in a font that has them, so a slug in Persian letters leaves the code font. */
 code[dir="rtl"], pre bdi { font-family: Vazirmatn, system-ui, sans-serif; font-variant-ligatures: normal; font-feature-settings: normal; letter-spacing: 0; }
-.slugs td { padding-block: 1rem; font-size: 1.0625rem; }
-.slugs td:first-child { font-weight: 500; }
-.slugs code { padding: 0; background: none; color: var(--foam, var(--quiet)); font-size: 1rem; }
-.slugs code[dir="ltr"] { font-size: .9375rem; }
-@media (max-width: 40rem) {
-  .slugs thead { display: none; }
-  .slugs :is(table, tbody, tr, td) { display: block; }
-  .slugs tr { padding-block: 1rem; border-block-end: 1px solid var(--line); }
-  .slugs td { padding: .2rem 0; border: 0; }
-  .slugs td:first-child { margin-block-end: .35rem; }
-  .slugs td:not(:first-child) { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; }
-  .slugs td:not(:first-child)::before { content: attr(data-label); flex: none; inline-size: 6rem; color: var(--quiet); font-size: .8125rem; }
-  .slugs code { white-space: normal; overflow-wrap: anywhere; }
-}
+
+/* The box where a visitor tries a title */
+.demo { padding: clamp(1.25rem, 2.5vw, 2rem); border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+.demo label { display: block; margin-block-end: .6rem; color: var(--ink); font-weight: 650; }
+.demo input { inline-size: 100%; block-size: 3.5rem; padding-inline: 1rem; border: 1px solid var(--edge); border-radius: 4px; background: var(--page); color: var(--ink); font: 500 1.375rem/1.4 Vazirmatn, var(--body); }
+.demo input:hover { border-color: var(--quiet); }
+.demo input:focus-visible { border-color: var(--lamp); outline: 2px solid var(--lamp); outline-offset: 1px; }
+.titles { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem 1.5rem; }
+.titles button { min-block-size: 2.25rem; padding-inline: .8rem; border: 1px solid var(--edge); border-radius: 999px; color: var(--text); font: 400 .9375rem/1.4 Vazirmatn, var(--body); }
+.titles button:hover, .titles button[aria-pressed="true"] { border-color: var(--lamp); color: var(--ink); }
+.made + .made { margin-block-start: 1rem; }
+.made > span { display: block; margin-block-end: .35rem; color: var(--quiet); font-size: .8125rem; }
+.demo .output { gap: .75rem; min-block-size: 3.25rem; padding-inline: 1rem .35rem; border: 0; border-radius: 4px; background: var(--page); color: var(--quiet); }
+.demo .output b { overflow: visible; color: var(--red-text); font: 500 1rem/1.6 var(--code); text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.demo .output b[dir="rtl"] { direction: rtl; font: 500 1.125rem/1.6 Vazirmatn, var(--body); text-align: right; }
+[dir="rtl"] .demo .output b[dir="ltr"] { text-align: right; }
+.demo .output .icon { flex: none; inline-size: 2.5rem; block-size: 1rem; }
+.demo .output:hover { color: var(--ink); }
+.demo .output.copied { color: var(--lamp); }
+.guess, .none { margin-block: .85rem 0; color: var(--quiet); font-size: .875rem; line-height: 1.7; }
+.guess b { color: var(--ink); font-weight: 500; }
+.guess a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--lamp); text-underline-offset: .3em; }
+.demo [hidden] { display: none; }
+.add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 2rem clamp(2rem, 5vw, 5rem); }
+.add > div > p { margin-block: .5rem 0; color: var(--quiet); }
+.add .more { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-block-start: 1.5rem; }
+.add .more a { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.75rem; color: var(--ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--lamp); text-underline-offset: .35em; }
+@media (max-width: 60rem) { .add { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) { .titles button { min-block-size: 2.75rem; } }
 
 .steps { display: flex; justify-content: space-between; gap: 1rem; margin-block: 4.5rem 3rem; }
 .steps a:hover strong { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .3em; }

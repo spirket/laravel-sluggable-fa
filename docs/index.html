@@ -23,10 +23,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-sluggable-fa/#site","name":"laravel-sluggable-fa","alternateName":"Laravel Sluggable FA: Persian slugs for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-sluggable-fa/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-sluggable-fa/#package","name":"laravel-sluggable-fa","alternateName":["Laravel Sluggable FA","Laravel Persian slug","اسلاگ فارسی لاراول"],"description":"URL slugs from Persian (Farsi) text for Laravel PHP, Laravel Go (Golang), and Laravel Rust. The same slug for every keyboard, in Persian letters or Finglish, unique for each model.","url":"https://spirket.github.io/laravel-sluggable-fa/","codeRepository":"https://github.com/spirket/laravel-sluggable-fa","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=493ad582">
+  <link rel="stylesheet" href="style.css?v=ff48dc36">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="site.js?v=493ad582" defer></script>
+  <script src="slug.js?v=ff48dc36" defer></script>
+  <script src="site.js?v=ff48dc36" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">Skip to content</a>
@@ -54,20 +55,33 @@
         <p>The same slug for every keyboard, in Persian letters or Finglish.</p>
         <a class="button" href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
       </div>
+      <form class="demo" data-own="Add your own spelling" data-words="finglish/#words">
+        <label for="title">Try a title</label>
+        <input id="title" name="title" lang="fa" dir="auto" value="قیمت طلا در ۱۴۰۵" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <div class="titles" role="group" aria-label="Type a title, or choose one."><button type="button" lang="fa" dir="rtl" data-title="قیمت طلا در ۱۴۰۵">قیمت طلا در ۱۴۰۵</button><button type="button" lang="fa" dir="rtl" data-title="آموزش برنامه‌نویسی لاراول">آموزش برنامه‌نویسی لاراول</button><button type="button" lang="fa" dir="rtl" data-title="خانۀ ما، شهرِ ما؟">خانۀ ما، شهرِ ما؟</button><button type="button" lang="fa" dir="rtl" data-title="كتاب‌هاي تاريخي ايران" title="Arabic keyboard">كتاب‌هاي تاريخي ايران</button><button type="button" lang="fa" dir="rtl" data-title="راحت‌ترین راه">راحت‌ترین راه</button></div>
+        <div class="results" aria-live="polite">
+          <div class="made"><span>Persian letters</span><button type="button" class="output" data-slug="persian" aria-label="Copy the slug: Persian letters" title="Copy the slug"><b lang="fa" dir="rtl">قیمت-طلا-در-1405</b><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
+          <div class="made"><span>Finglish</span><button type="button" class="output" data-slug="finglish" aria-label="Copy the slug: Finglish" title="Copy the slug"><b dir="ltr">gheymat-tala-dar-1405</b><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
+          <p class="guess" data-label="Not in the word list, so a guess:" hidden></p>
+          <p class="none" hidden>A title needs a letter or a digit.</p>
+        </div>
+      </form>
+    </section>
+    <section class="day add">
+      <div>
+        <h2>Add it to your app</h2>
+        <p>One command, then a slug from any text or for every model.</p>
+        <p class="more"><a href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a><a href="models/">Give a model a slug<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+      </div>
       <div class="try">
         <p>Choose your language. Every example follows it.</p>
         <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
         <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-sluggable-fa</code><code class="rust">cargo add laravel-sluggable-fa</code><code class="php">composer require spirket/laravel-sluggable-fa</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
-        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
-<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>)     <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="go" tabindex="0"><code>slug.Make(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
-slug.Finglish(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>) <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">make</span>(<span class="hljs-string"><bdi>&#x27;كتابهاي تاريخي ۱۴۰۵&#x27;</bdi></span>);    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتاب‌هاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>)     <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="go" tabindex="0"><code>slug.Make(<span class="hljs-string"><bdi>&quot;كتاب‌هاي تاريخي ۱۴۰۵&quot;</bdi></span>)    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+slug.Finglish(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>) <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">make</span>(<span class="hljs-string"><bdi>&#x27;كتاب‌هاي تاريخي ۱۴۰۵&#x27;</bdi></span>);    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
 <span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&#x27;قیمت طلا در ۱۴۰۵&#x27;</bdi></span>); <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
       </div>
-    </section>
-    <section class="day">
-      <h2>From title to slug</h2>
-      <p>Three titles, in both styles.</p>
-      <div class="table slugs" tabindex="0"><table><thead><tr><th>Title</th><th>Persian style</th><th>Finglish style</th></tr></thead><tbody><tr><td data-label="Title"><bdi lang="fa" dir="rtl">آموزش برنامه‌نویسی لاراول</bdi></td><td data-label="Persian style"><code dir="rtl" lang="fa">آموزش-برنامه-نویسی-لاراول</code></td><td data-label="Finglish style"><code dir="ltr">amoozesh-barnamenevisi-laravel</code></td></tr><tr><td data-label="Title"><bdi lang="fa" dir="rtl">قیمت طلا در ۱۴۰۵</bdi></td><td data-label="Persian style"><code dir="rtl" lang="fa">قیمت-طلا-در-1405</code></td><td data-label="Finglish style"><code dir="ltr">gheymat-tala-dar-1405</code></td></tr><tr><td data-label="Title"><bdi lang="fa" dir="rtl">خانۀ ما، شهرِ ما؟</bdi></td><td data-label="Persian style"><code dir="rtl" lang="fa">خانه-ما-شهر-ما</code></td><td data-label="Finglish style"><code dir="ltr">khane-ma-shahr-ma</code></td></tr></tbody></table></div>
     </section>
     <section class="does">
       <h2>What it does</h2>

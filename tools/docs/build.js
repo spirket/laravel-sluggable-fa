@@ -14,15 +14,21 @@ const repository = `https://github.com/spirket/${name}`;
 // A browser keeps style.css and site.js for a while. Their address changes with them, so a new page never gets an old one.
 const version = require("crypto")
   .createHash("sha1")
-  .update(["style.css", "site.js"].map((file) => fs.readFileSync(path.join(docs, file))).join(""))
+  .update(["style.css", "site.js"].map((file) => fs.readFileSync(path.join(docs, file))).join("") + fs.readFileSync(path.join(__dirname, "slug.js")) + fs.readFileSync(path.join(__dirname, "../../words.json")))
   .digest("hex")
   .slice(0, 8);
 
-const examples = [
-  ["آموزش برنامه‌نویسی لاراول", "آموزش-برنامه-نویسی-لاراول", "amoozesh-barnamenevisi-laravel"],
-  ["قیمت طلا در ۱۴۰۵", "قیمت-طلا-در-1405", "gheymat-tala-dar-1405"],
-  ["خانۀ ما، شهرِ ما؟", "خانه-ما-شهر-ما", "khane-ma-shahr-ma"],
-];
+// The box on the first page makes slugs in the browser. It must agree with the package on every title of the tests.
+const slugSource = fs.readFileSync(path.join(__dirname, "slug.js"), "utf8").replace("__WORDS__", fs.readFileSync(path.join(__dirname, "../../words.json"), "utf8").trim());
+new Function(slugSource)();
+const slugs = globalThis.spirketSlug;
+for (const { text, persian, finglish } of JSON.parse(fs.readFileSync(path.join(__dirname, "../../testdata/slugs.json"), "utf8"))) {
+  if (slugs.persian(text) !== persian || slugs.finglish(text).slug !== finglish) throw new Error(`slug.js and the package differ on "${text}"`);
+}
+fs.writeFileSync(path.join(docs, "slug.js"), slugSource);
+
+// The titles that the box offers. The first is in it when the page opens.
+const examples = ["قیمت طلا در ۱۴۰۵", "آموزش برنامه‌نویسی لاراول", "خانۀ ما، شهرِ ما؟", "كتاب‌هاي تاريخي ايران", "راحت‌ترین راه"];
 
 const languages = {
   en: {
@@ -46,9 +52,17 @@ const languages = {
     lead: "The same slug for every keyboard, in Persian letters or Finglish.",
     start: "Start with the install",
     choose: "Choose your language. Every example follows it.",
-    see: "From title to slug",
-    seeLead: "Three titles, in both styles.",
-    table: ["Title", "Persian style", "Finglish style"],
+    tryIt: "Try a title",
+    tryHint: "Type a title, or choose one.",
+    arabic: "Arabic keyboard",
+    styles: ["Persian letters", "Finglish"],
+    copySlug: "Copy the slug",
+    guess: "Not in the word list, so a guess:",
+    own: "Add your own spelling",
+    none: "A title needs a letter or a digit.",
+    add: "Add it to your app",
+    addLead: "One command, then a slug from any text or for every model.",
+    model: "Give a model a slug",
     does: "What it does",
     features: [
       ["text", "One slug for every keyboard", "Arabic ي and ك, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug."],
@@ -103,9 +117,17 @@ const languages = {
     lead: "اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش.",
     start: "شروع با نصب",
     choose: "زبان خود را انتخاب کنید. همهٔ مثال‌ها با همان زبان نشان داده می‌شوند.",
-    see: "از عنوان تا اسلاگ",
-    seeLead: "سه عنوان، با هر دو سبک.",
-    table: ["عنوان", "با حروف فارسی", "فینگلیش"],
+    tryIt: "یک عنوان امتحان کنید",
+    tryHint: "عنوانی بنویسید یا یکی را انتخاب کنید.",
+    arabic: "کیبورد عربی",
+    styles: ["با حروف فارسی", "فینگلیش"],
+    copySlug: "کپی اسلاگ",
+    guess: "در فهرست کلمه‌ها نیست و حدس زده شده:",
+    own: "املای خودتان را اضافه کنید",
+    none: "عنوان باید حرف یا رقم داشته باشد.",
+    add: "به برنامه‌تان اضافه کنید",
+    addLead: "یک دستور، بعد اسلاگ از هر متن یا برای هر مدل.",
+    model: "اسلاگ برای مدل",
     does: "چه کاری می‌کند",
     features: [
       ["text", "یک اسلاگ برای همه‌ی کیبوردها", "«ي» و «ك» عربی، نیم‌فاصله، اِعراب و رقم فارسی یا عربی اسلاگ را عوض نمی‌کنند."],
@@ -351,7 +373,7 @@ function layout(id, { at = "", title, headline = title, description, kind, main 
   <link rel="stylesheet" href="${up}style.css?v=${version}">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ${JSON.stringify(Object.keys(codes)).replace(/"/g, "'")}.includes(code) ? code : "${firstCode}"; } catch {}</script>
-  <script src="${up}site.js?v=${version}" defer></script>
+  ${kind === "home" ? `<script src="${up}slug.js?v=${version}" defer></script>\n  ` : ""}<script src="${up}site.js?v=${version}" defer></script>
 </head>
 <body class="${kind}" data-home="${home}">
   <a class="skip" href="#content">${text.skip}</a>
@@ -398,11 +420,11 @@ function homePage(id, pages) {
   const install = code("install", 0)
     .map((member) => `<code class="${member.tab}">${escape(member.code)}</code>`)
     .join("");
-  const rows = examples
-    .map(
-      ([title, persian, finglish]) =>
-        `<tr><td data-label="${text.table[0]}"><bdi lang="fa" dir="rtl">${title}</bdi></td><td data-label="${text.table[1]}"><code dir="rtl" lang="fa">${persian}</code></td><td data-label="${text.table[2]}"><code dir="ltr">${finglish}</code></td></tr>`,
-    )
+  const first = slugs.finglish(examples[0]);
+  const output = (label, value, kind) =>
+    `<div class="made"><span>${label}</span><button type="button" class="output" data-slug="${kind}" aria-label="${text.copySlug}: ${label}" title="${text.copySlug}"><b ${kind === "persian" ? 'lang="fa" dir="rtl"' : 'dir="ltr"'}>${value}</b>${icons.copy}</button></div>`;
+  const chips = examples
+    .map((title, at) => `<button type="button" lang="fa" dir="rtl" data-title="${escape(title)}"${at === 3 ? ` title="${text.arabic}"` : ""}>${escape(title)}</button>`)
     .join("");
 
   return layout(id, {
@@ -416,17 +438,30 @@ function homePage(id, pages) {
         <p>${text.lead}</p>
         <a class="button" href="install/">${text.start}${icons.forward}</a>
       </div>
+      <form class="demo" data-own="${text.own}" data-words="finglish/#words">
+        <label for="title">${text.tryIt}</label>
+        <input id="title" name="title" lang="fa" dir="auto" value="${escape(examples[0])}" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <div class="titles" role="group" aria-label="${text.tryHint}">${chips}</div>
+        <div class="results" aria-live="polite">
+          ${output(text.styles[0], slugs.persian(examples[0]), "persian")}
+          ${output(text.styles[1], first.slug, "finglish")}
+          <p class="guess" data-label="${text.guess}" hidden></p>
+          <p class="none" hidden>${text.none}</p>
+        </div>
+      </form>
+    </section>
+    <section class="day add">
+      <div>
+        <h2>${text.add}</h2>
+        <p>${text.addLead}</p>
+        <p class="more"><a href="install/">${text.start}${icons.forward}</a><a href="models/">${text.model}${icons.forward}</a></p>
+      </div>
       <div class="try">
         <p>${text.choose}</p>
         ${languageSwitch(text, "Laravel ")}
         <div class="command" dir="ltr">${install}${copyButton(text)}</div>
         ${figure(code("text", 0), text)}
       </div>
-    </section>
-    <section class="day">
-      <h2>${text.see}</h2>
-      <p>${text.seeLead}</p>
-      <div class="table slugs" tabindex="0"><table><thead><tr>${text.table.map((heading) => `<th>${heading}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
     </section>
     <section class="does">
       <h2>${text.does}</h2>

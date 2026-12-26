@@ -5,17 +5,17 @@ Make a slug from any text, in the style of the settings or in Finglish.
 ## One call
 
 ```go
-slug.Make("كتابهاي تاريخي ۱۴۰۵")    // کتاب-های-تاریخی-1405
+slug.Make("كتاب‌هاي تاريخي ۱۴۰۵")    // کتاب-های-تاریخی-1405
 slug.Finglish("قیمت طلا در ۱۴۰۵") // gheymat-tala-dar-1405
 ```
 
 ```rust
-slug("كتابهاي تاريخي ۱۴۰۵")       // کتاب-های-تاریخی-1405
+slug("كتاب‌هاي تاريخي ۱۴۰۵")       // کتاب-های-تاریخی-1405
 finglish("قیمت طلا در ۱۴۰۵")     // gheymat-tala-dar-1405
 ```
 
 ```php
-Slug::make('كتابهاي تاريخي ۱۴۰۵');    // کتاب-های-تاریخی-1405
+Slug::make('كتاب‌هاي تاريخي ۱۴۰۵');    // کتاب-های-تاریخی-1405
 Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 ```
 

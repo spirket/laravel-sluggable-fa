@@ -13,7 +13,7 @@ To use the package in an application, read `resources/boost/skills/laravel-slugg
 | `slug.*` | Text to slug |
 | `model.*`, `php/src/Slugger.php`, `php/src/HasSlug.php` | Unique slugs for models |
 | `words.json`, `testdata/slugs.json`, `LICENSE` | Shared data. `rust/` has a copy of each, and a test compares them. `php/resources/words.php` is built from `words.json` |
-| `tools/docs/` | The source of the site: `en.md`, `fa.md`, and `build.js` |
+| `tools/docs/` | The source of the site: `en.md`, `fa.md`, `build.js`, and `slug.js`, the rules in JavaScript for the box on the first page. The build compares it with `testdata/slugs.json` |
 | `docs/` | The site on GitHub Pages. Only `style.css`, `site.js`, `fonts/`, and `images/` are written by hand |
 
 ## Checks

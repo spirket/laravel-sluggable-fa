@@ -433,3 +433,39 @@ if (links.size) {
   addEventListener("scroll", mark, { passive: true });
   mark();
 }
+
+// The box on the first page: a title that the visitor types, and its slugs
+const demo = document.querySelector(".demo");
+if (demo && window.spirketSlug) {
+  const input = demo.querySelector("input");
+  const guess = demo.querySelector(".guess");
+  const none = demo.querySelector(".none");
+  const made = (kind) => demo.querySelector(`[data-slug="${kind}"]`);
+  const write = () => {
+    const persian = spirketSlug.persian(input.value);
+    const { slug, guessed } = spirketSlug.finglish(input.value);
+    made("persian").querySelector("b").textContent = persian;
+    made("finglish").querySelector("b").textContent = slug;
+    for (const kind of ["persian", "finglish"]) made(kind).parentElement.hidden = !persian;
+    none.hidden = Boolean(persian) || !input.value.trim();
+    // Only the words of the list are sure to be right, and the page says which ones aren't.
+    guess.hidden = !guessed.length;
+    guess.replaceChildren(guess.dataset.label, " ");
+    guessed.slice(0, 4).forEach(([word, latin], at) => {
+      const pair = document.createElement("b");
+      pair.append(Object.assign(document.createElement("bdi"), { textContent: word, lang: "fa" }), " → ", latin);
+      guess.append(at ? (document.dir === "rtl" ? "، " : ", ") : "", pair);
+    });
+    guess.append(". ", Object.assign(document.createElement("a"), { href: demo.dataset.words, textContent: demo.dataset.own }));
+    for (const chip of demo.querySelectorAll("[data-title]")) chip.setAttribute("aria-pressed", chip.dataset.title === input.value);
+  };
+  input.addEventListener("input", write);
+  demo.addEventListener("submit", (event) => event.preventDefault());
+  demo.addEventListener("click", ({ target }) => {
+    const chip = target.closest("[data-title]");
+    if (!chip) return;
+    input.value = chip.dataset.title;
+    write();
+  });
+  write();
+}
