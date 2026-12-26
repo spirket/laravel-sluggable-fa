@@ -167,7 +167,7 @@ The last one isn't saved, and the error is a 422 response. In PHP it is a valida
 
 ### Rows that are already there {#existing}
 
-A row that was saved before the package has no slug. Write an empty slug to it, and the package makes one from its columns. The same call makes a new slug for a row whose title changed.
+A row that was saved before the package has no slug. Add the column so that it takes `NULL`, then write an empty text to each row, and the package makes a slug from its columns. Write an empty text and not `NULL`: a write that changes nothing doesn't reach the package. The same call makes a new slug for a row whose title changed.
 
 ```go
 model.Update(ctx, &post, db.Values{"slug": ""})
@@ -178,8 +178,10 @@ update!(post { slug: String::new() }).await?;
 ```
 
 ```php
-$post->update(['slug' => null]);
+$post->update(['slug' => '']);
 ```
+
+In Rust, a column that takes `NULL` is an `Option<String>`, and the empty text is `Some(String::new())`.
 
 ### Options {#options}
 
