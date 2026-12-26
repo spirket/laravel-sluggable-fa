@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اسلاگ فارسی لاراول: پکیج Laravel Sluggable FA برای PHP، Go و Rust</title>
+  <meta name="description" content="ساخت اسلاگ از متن فارسی برای Laravel PHP، Laravel Go و Laravel Rust. اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش و یکتا برای هر مدل.">
+  <meta name="author" content="مرتضی نگهی">
+  <link rel="canonical" href="https://spirket.github.io/laravel-sluggable-fa/fa/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-sluggable-fa/fa/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-sluggable-fa/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="laravel-sluggable-fa">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="اسلاگ فارسی لاراول: پکیج Laravel Sluggable FA برای PHP، Go و Rust">
+  <meta property="og:description" content="ساخت اسلاگ از متن فارسی برای Laravel PHP، Laravel Go و Laravel Rust. اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش و یکتا برای هر مدل.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-sluggable-fa/fa/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-sluggable-fa/fa/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-sluggable-fa/fa/#site","name":"laravel-sluggable-fa","alternateName":"اسلاگ فارسی لاراول: پکیج Laravel Sluggable FA برای PHP، Go و Rust","url":"https://spirket.github.io/laravel-sluggable-fa/fa/","inLanguage":"fa"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-sluggable-fa/#package","name":"laravel-sluggable-fa","alternateName":["Laravel Sluggable FA","Laravel Persian slug","اسلاگ فارسی لاراول"],"description":"URL slugs from Persian (Farsi) text for Laravel PHP, Laravel Go (Golang), and Laravel Rust. The same slug for every keyboard, in Persian letters or Finglish, unique for each model.","url":"https://spirket.github.io/laravel-sluggable-fa/","codeRepository":"https://github.com/spirket/laravel-sluggable-fa","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
+  <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css?v=493ad582">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="../site.js?v=493ad582" defer></script>
+</head>
+<body class="home" data-home="./">
+  <a class="skip" href="#content">رفتن به محتوا</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/fa/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>اسپرکت</span></a><i aria-hidden="true">/</i><a class="name" href="./" dir="ltr">laravel-sluggable-fa</a></div>
+      <nav>
+        <a href="./install/">راهنما</a>
+        <a href="https://github.com/spirket/laravel-sluggable-fa">گیت‌هاب</a>
+        <spirket-packages lang="fa" current="laravel-sluggable-fa"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href=".././" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
+        
+      </div>
+    </div>
+  </header>
+  <main id="content">
+    <section class="hero">
+      <div class="promise">
+        <h1>اسلاگ فارسی برای لاراول در Rust، Go و PHP</h1>
+        <p>اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش.</p>
+        <a class="button" href="install/">شروع با نصب<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
+      </div>
+      <div class="try">
+        <p>زبان خود را انتخاب کنید. همهٔ مثال‌ها با همان زبان نشان داده می‌شوند.</p>
+        <div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
+        <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-sluggable-fa</code><code class="rust">cargo add laravel-sluggable-fa</code><code class="php">composer require spirket/laravel-sluggable-fa</code><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
+        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>)     <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="go" tabindex="0"><code>slug.Make(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+slug.Finglish(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>) <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">make</span>(<span class="hljs-string"><bdi>&#x27;كتابهاي تاريخي ۱۴۰۵&#x27;</bdi></span>);    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+<span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&#x27;قیمت طلا در ۱۴۰۵&#x27;</bdi></span>); <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+      </div>
+    </section>
+    <section class="day">
+      <h2>از عنوان تا اسلاگ</h2>
+      <p>سه عنوان، با هر دو سبک.</p>
+      <div class="table slugs" tabindex="0"><table><thead><tr><th>عنوان</th><th>با حروف فارسی</th><th>فینگلیش</th></tr></thead><tbody><tr><td data-label="عنوان"><bdi lang="fa" dir="rtl">آموزش برنامه‌نویسی لاراول</bdi></td><td data-label="با حروف فارسی"><code dir="rtl" lang="fa">آموزش-برنامه-نویسی-لاراول</code></td><td data-label="فینگلیش"><code dir="ltr">amoozesh-barnamenevisi-laravel</code></td></tr><tr><td data-label="عنوان"><bdi lang="fa" dir="rtl">قیمت طلا در ۱۴۰۵</bdi></td><td data-label="با حروف فارسی"><code dir="rtl" lang="fa">قیمت-طلا-در-1405</code></td><td data-label="فینگلیش"><code dir="ltr">gheymat-tala-dar-1405</code></td></tr><tr><td data-label="عنوان"><bdi lang="fa" dir="rtl">خانۀ ما، شهرِ ما؟</bdi></td><td data-label="با حروف فارسی"><code dir="rtl" lang="fa">خانه-ما-شهر-ما</code></td><td data-label="فینگلیش"><code dir="ltr">khane-ma-shahr-ma</code></td></tr></tbody></table></div>
+    </section>
+    <section class="does">
+      <h2>چه کاری می‌کند</h2>
+      <ul>
+        <li><a href="text/"><strong>یک اسلاگ برای همه‌ی کیبوردها</strong><span>«ي» و «ك» عربی، نیم‌فاصله، اِعراب و رقم فارسی یا عربی اسلاگ را عوض نمی‌کنند.</span></a></li>
+        <li><a href="finglish/"><strong>حروف فارسی یا فینگلیش</strong><span>فهرستی از حدود ۲۵۰ کلمه‌ی پرکاربرد دارد و می‌توانید به آن اضافه کنید.</span></a></li>
+        <li><a href="models/"><strong>اسلاگ یکتا</strong><span>ردیف دوم -2 می‌گیرد و بعدی -3، با قواعد خود پایگاه داده.</span></a></li>
+        <li><a href="models/"><strong>لینک ثابت</strong><span>با تغییر عنوان، اسلاگ عوض نمی‌شود، مگر خودتان بخواهید.</span></a></li>
+        <li><a href="find/"><strong>هر چه تایپ شود پیدا می‌شود</strong><span>لینکی که با کیبورد عربی تایپ شده باشد هم صفحه‌اش را پیدا می‌کند.</span></a></li>
+        <li><a href="limits/"><strong>یکسان در هر سه زبان</strong><span>Go، Rust و PHP با عنوان‌های یکسان تست می‌شوند.</span></a></li>
+      </ul>
+    </section>
+    <section class="index" id="guide">
+      <h2>راهنما</h2>
+      <div>
+        <div><h3>شروع</h3><ul><li><a href="install/">نصب</a></li><li><a href="models/">مدل‌ها</a></li></ul></div>
+        <div><h3>استفاده</h3><ul><li><a href="find/">پیدا کردن مدل</a></li><li><a href="text/">متن بدون مدل</a></li></ul></div>
+        <div><h3>تنظیم</h3><ul><li><a href="settings/">تنظیمات</a></li><li><a href="finglish/">فینگلیش</a></li></ul></div>
+        <div><h3>مرجع</h3><ul><li><a href="limits/">خوب است بدانید</a></li></ul></div>
+      </div>
+    </section>
+    <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-sluggable-fa">گیت‌هاب</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/LICENSE">MIT</a></footer>
+  </main>
+  <p class="unseen" role="status" data-copied="کپی شد"></p>
+  <dialog class="finder" aria-label="جست‌وجو در راهنما" data-nothing="چیزی پیدا نشد.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="جست‌وجو در راهنما" aria-label="جست‌وجو در راهنما" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>

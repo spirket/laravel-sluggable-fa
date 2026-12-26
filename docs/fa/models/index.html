@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>اسلاگ فارسی برای مدل‌های لاراول | Laravel Sluggable FA</title>
+  <meta name="description" content="مدل هنگام ذخیره اسلاگ خودش را می‌سازد و آن را یکتا نگه می‌دارد.">
+  <meta name="author" content="مرتضی نگهی">
+  <link rel="canonical" href="https://spirket.github.io/laravel-sluggable-fa/fa/models/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/models/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-sluggable-fa/fa/models/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-sluggable-fa/models/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="laravel-sluggable-fa">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="اسلاگ فارسی برای مدل‌های لاراول | Laravel Sluggable FA">
+  <meta property="og:description" content="مدل هنگام ذخیره اسلاگ خودش را می‌سازد و آن را یکتا نگه می‌دارد.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-sluggable-fa/fa/models/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-sluggable-fa/fa/models/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"اسلاگ فارسی برای مدل‌های لاراول","description":"مدل هنگام ذخیره اسلاگ خودش را می‌سازد و آن را یکتا نگه می‌دارد.","inLanguage":"fa","url":"https://spirket.github.io/laravel-sluggable-fa/fa/models/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/fa/"},{"@type":"ListItem","position":2,"name":"اسلاگ فارسی برای مدل‌های لاراول","item":"https://spirket.github.io/laravel-sluggable-fa/fa/models/"}]}]}</script>
+  <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css?v=493ad582">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="../../site.js?v=493ad582" defer></script>
+</head>
+<body class="docs" data-home="../">
+  <a class="skip" href="#content">رفتن به محتوا</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/fa/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>اسپرکت</span></a><i aria-hidden="true">/</i><a class="name" href="../" dir="ltr">laravel-sluggable-fa</a></div>
+      <nav>
+        <a href="../install/" aria-current="true">راهنما</a>
+        <a href="https://github.com/spirket/laravel-sluggable-fa">گیت‌هاب</a>
+        <spirket-packages lang="fa" current="laravel-sluggable-fa"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="../../models/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu" aria-label="فهرست"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="columns">
+    <aside id="menu">
+      <p class="ways"><a class="all" href="https://spirket.github.io/fa/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>همهٔ پکیج‌ها</a><a class="other" href="../../models/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a></p>
+      <nav aria-label="راهنما">
+        <strong>شروع</strong><ul><li><a href="../install/">نصب</a></li><li><a href="../models/" aria-current="page">مدل‌ها</a></li></ul>
+        <strong>استفاده</strong><ul><li><a href="../find/">پیدا کردن مدل</a></li><li><a href="../text/">متن بدون مدل</a></li></ul>
+        <strong>تنظیم</strong><ul><li><a href="../settings/">تنظیمات</a></li><li><a href="../finglish/">فینگلیش</a></li></ul>
+        <strong>مرجع</strong><ul><li><a href="../limits/">خوب است بدانید</a></li></ul>
+      </nav>
+    </aside>
+    <main id="content">
+      <h1>اسلاگ فارسی برای مدل‌های لاراول</h1>
+      <p class="lead">مدل هنگام ذخیره اسلاگ خودش را می‌سازد و آن را یکتا نگه می‌دارد.</p>
+      <div class="text">
+<h2 id="slug"><a href="#slug">اسلاگ برای مدل</a></h2>
+<p>برای ستون اسلاگ ایندکس یکتا (unique) بگذارید. اگر دو درخواست هم‌زمان یک عنوان را ذخیره کنند، ممکن است هر دو یک اسلاگ بگیرند و فقط ایندکس جلوی دومی را می‌گیرد.</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::model::{Changes, Draft, Hooks, model};
+<span class="hljs-keyword">use</span> laravel_sluggable_fa::SlugOptions;
+
+<span class="hljs-meta">#[model(hooks)]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Post</span> {
+    <span class="hljs-keyword">pub</span> id: <span class="hljs-type">i64</span>,
+    <span class="hljs-keyword">pub</span> title: <span class="hljs-type">String</span>,
+    <span class="hljs-keyword">pub</span> slug: <span class="hljs-type">String</span>,
+}
+
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">Post</span> {
+    <span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">slugs</span>() <span class="hljs-punctuation">-&gt;</span> SlugOptions&lt;<span class="hljs-keyword">Self</span>, <span class="hljs-type">String</span>&gt; {
+        SlugOptions::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-keyword">Self</span>::slug).<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-keyword">Self</span>::title)
+    }
+}
+
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">Hooks</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">Post</span> {
+    <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">creating</span>(post: &amp;<span class="hljs-keyword">mut</span> Draft&lt;<span class="hljs-keyword">Self</span>&gt;) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;()&gt; {
+        <span class="hljs-keyword">Self</span>::<span class="hljs-title function_ invoke__">slugs</span>().<span class="hljs-title function_ invoke__">creating</span>(post).<span class="hljs-keyword">await</span>
+    }
+
+    <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">updating</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>, changes: &amp;Changes&lt;<span class="hljs-keyword">Self</span>&gt;) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;()&gt; {
+        <span class="hljs-keyword">Self</span>::<span class="hljs-title function_ invoke__">slugs</span>().<span class="hljs-title function_ invoke__">updating</span>(<span class="hljs-keyword">self</span>, changes).<span class="hljs-keyword">await</span>
+    }
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-keyword">import</span> slug <span class="hljs-string">&quot;github.com/spirket/laravel-sluggable-fa&quot;</span>
+
+<span class="hljs-keyword">type</span> Post <span class="hljs-keyword">struct</span> {
+	ID    <span class="hljs-type">int64</span>  <span class="hljs-string">`json:&quot;id&quot;`</span>
+	Title <span class="hljs-type">string</span> <span class="hljs-string">`json:&quot;title&quot;`</span>
+	Slug  <span class="hljs-type">string</span> <span class="hljs-string">`json:&quot;slug&quot;`</span>
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(Post)</span> <span class="hljs-title">SlugOptions</span><span class="hljs-params">()</span></span> slug.Options { <span class="hljs-keyword">return</span> slug.Options{From: []<span class="hljs-type">string</span>{<span class="hljs-string">&quot;title&quot;</span>}} }
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(p *Post)</span> <span class="hljs-title">Creating</span><span class="hljs-params">(ctx context.Context)</span></span> <span class="hljs-type">error</span> { <span class="hljs-keyword">return</span> slug.Creating(ctx, p) }
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-params">(p *Post)</span> <span class="hljs-title">Updating</span><span class="hljs-params">(ctx context.Context, values db.Values)</span></span> <span class="hljs-type">error</span> {
+	<span class="hljs-keyword">return</span> slug.Updating(ctx, p, values)
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Database</span>\<span class="hljs-title">Eloquent</span>\<span class="hljs-title">Model</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Sluggable</span>\<span class="hljs-title">HasSlug</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Sluggable</span>\<span class="hljs-title">SlugOptions</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Post</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">Model</span>
+</span>{
+    <span class="hljs-keyword">use</span> <span class="hljs-title">HasSlug</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">slugOptions</span>(<span class="hljs-params"></span>): <span class="hljs-title">SlugOptions</span>
+    </span>{
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SlugOptions</span>(<span class="hljs-keyword">from</span>: <span class="hljs-string">&#x27;title&#x27;</span>);
+    }
+}</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="saved"><a href="#saved">چه چیزی ذخیره می‌شود</a></h2>
+<ul>
+<li>ردیف دوم با همان عنوان <code dir="ltr">-2</code> می‌گیرد، بعدی <code dir="ltr">-3</code> و همین‌طور تا آخر.</li>
+<li>اسلاگی که خودتان بدهید هم تمیز و یکتا می‌شود. اگر خالی باشد، از عنوان ساخته می‌شود.</li>
+<li>عنوانی که هیچ حرف و رقمی ندارد ذخیره نمی‌شود و پاسخ خطای 422 است.</li>
+<li>با تغییر عنوان، لینک عوض نمی‌شود، مگر <code dir="ltr">OnUpdate</code> روشن باشد.</li>
+</ul>
+<h2 id="options"><a href="#options">گزینه‌ها</a></h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Go</th>
+<th>Rust</th>
+<th>PHP</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code dir="ltr">From</code></td>
+<td><code dir="ltr">from</code></td>
+<td><code dir="ltr">from</code></td>
+<td>ستون‌هایی که اسلاگ به ترتیب از آن‌ها ساخته می‌شود</td>
+</tr>
+<tr>
+<td><code dir="ltr">To</code></td>
+<td><code dir="ltr">new</code></td>
+<td><code dir="ltr">to</code></td>
+<td>ستون اسلاگ. پیش‌فرض <code dir="ltr">slug</code> است و در Rust همیشه نام برده می‌شود</td>
+</tr>
+<tr>
+<td><code dir="ltr">Scope</code></td>
+<td><code dir="ltr">scope</code></td>
+<td><code dir="ltr">scope</code></td>
+<td>اسلاگ فقط بین ردیف‌هایی یکتاست که این ستونشان یکی است، مثل <code dir="ltr">shop_id</code></td>
+</tr>
+<tr>
+<td><code dir="ltr">OnUpdate</code></td>
+<td><code dir="ltr">on_update</code></td>
+<td><code dir="ltr">onUpdate</code></td>
+<td>با تغییر ستون‌ها اسلاگ تازه می‌سازد. لینک قبلی دیگر کار نمی‌کند</td>
+</tr>
+<tr>
+<td><code dir="ltr">Style</code></td>
+<td><code dir="ltr">style</code></td>
+<td><code dir="ltr">style</code></td>
+<td>فارسی یا فینگلیش، برای همین مدل</td>
+</tr>
+<tr>
+<td><code dir="ltr">Separator</code></td>
+<td><code dir="ltr">separator</code></td>
+<td><code dir="ltr">separator</code></td>
+<td><code dir="ltr">-</code> یا <code dir="ltr">_</code>، برای همین مدل</td>
+</tr>
+<tr>
+<td><code dir="ltr">MaxLength</code></td>
+<td><code dir="ltr">max_length</code></td>
+<td><code dir="ltr">maxLength</code></td>
+<td>بیشترین تعداد حرف، برای همین مدل</td>
+</tr>
+</tbody></table></div>
+
+      </div>
+      <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../install/"><span>قبلی</span><strong>نصب</strong></a><a class="next" href="../find/"><span>بعدی</span><strong>پیدا کردن مدل</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-sluggable-fa">گیت‌هاب</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/LICENSE">MIT</a></footer>
+    </main>
+    <div class="side">
+      <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#slug">اسلاگ برای مدل</a></li><li><a href="#saved">چه چیزی ذخیره می‌شود</a></li><li><a href="#options">گزینه‌ها</a></li></ul></nav>
+    </div>
+  </div>
+  <p class="unseen" role="status" data-copied="کپی شد"></p>
+  <dialog class="finder" aria-label="جست‌وجو در راهنما" data-nothing="چیزی پیدا نشد.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="جست‌وجو در راهنما" aria-label="جست‌وجو در راهنما" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>

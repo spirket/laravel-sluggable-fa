@@ -1,0 +1,564 @@
+// Writes the pages of docs/ from en.md and fa.md. Each "##" heading is a page, and its quote is the summary.
+// Code blocks for Go, Rust, and PHP that follow each other become one block, and the reader chooses the language.
+const fs = require("fs");
+const path = require("path");
+const hljs = require("highlight.js");
+const { marked } = require("marked");
+
+const docs = path.join(__dirname, "../../docs");
+const name = "laravel-sluggable-fa";
+const site = `https://spirket.github.io/${name}/`;
+const person = "https://github.com/m-negahi";
+const repository = `https://github.com/spirket/${name}`;
+
+// A browser keeps style.css and site.js for a while. Their address changes with them, so a new page never gets an old one.
+const version = require("crypto")
+  .createHash("sha1")
+  .update(["style.css", "site.js"].map((file) => fs.readFileSync(path.join(docs, file))).join(""))
+  .digest("hex")
+  .slice(0, 8);
+
+const examples = [
+  ["آموزش برنامه‌نویسی لاراول", "آموزش-برنامه-نویسی-لاراول", "amoozesh-barnamenevisi-laravel"],
+  ["قیمت طلا در ۱۴۰۵", "قیمت-طلا-در-1405", "gheymat-tala-dar-1405"],
+  ["خانۀ ما، شهرِ ما؟", "خانه-ما-شهر-ما", "khane-ma-shahr-ma"],
+];
+
+const languages = {
+  en: {
+    dir: "ltr",
+    url: site,
+    other: { lang: "fa", label: "فارسی" },
+    title: "Laravel Sluggable FA: Persian slugs for PHP, Golang, and Rust",
+    description:
+      "URL slugs from Persian (Farsi) text for Laravel PHP, Laravel Go (Golang), and Laravel Rust. The same slug for every keyboard, in Persian letters or Finglish, unique for each model.",
+    titles: {
+      install: "Install Laravel Sluggable FA in PHP, Go, or Rust",
+      models: "Persian slugs for Laravel models",
+      find: "Find a model by its Persian slug",
+      text: "Make a slug from Persian text",
+      settings: "Settings of Laravel Sluggable FA",
+      finglish: "Finglish slugs from Persian text",
+      limits: "Limits of Persian slugs, and the choices behind them",
+    },
+    groups: { "Get started": ["install", "models"], "Use it": ["find", "text"], "Set it up": ["settings", "finglish"], Reference: ["limits"] },
+    headline: "Persian slugs for Laravel in Rust, Go, and PHP",
+    lead: "The same slug for every keyboard, in Persian letters or Finglish.",
+    start: "Start with the install",
+    choose: "Choose your language. Every example follows it.",
+    see: "From title to slug",
+    seeLead: "Three titles, in both styles.",
+    table: ["Title", "Persian style", "Finglish style"],
+    does: "What it does",
+    features: [
+      ["text", "One slug for every keyboard", "Arabic ي and ك, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug."],
+      ["finglish", "Persian letters or Finglish", "A list of about 250 common words that you can add to."],
+      ["models", "Unique slugs", "A second row gets -2, then -3, checked by the database's own rules."],
+      ["models", "Links stay the same", "A slug doesn't change when its title does, unless you ask for a new one."],
+      ["find", "Finds what people type", "A link that was typed with an Arabic keyboard finds its page too."],
+      ["limits", "The same in three languages", "Go, Rust, and PHP are tested on the same titles."],
+    ],
+    index: "The guide",
+    guide: "Guide",
+    source: "GitHub",
+    menuOfPackages: "Packages",
+    packages: "All packages",
+    family: "A Spirket package",
+    brand: "Spirket",
+    spirket: "https://spirket.github.io/",
+    made: "Made by",
+    author: "Morteza Negahi",
+    skip: "Skip to content",
+    search: "Search",
+    searchFor: "Search the guide",
+    nothing: "Nothing found.",
+    language: "Code in",
+    theme: "Switch between light and dark",
+    menu: "Menu",
+    copy: "Copy",
+    copied: "Copied",
+    markdown: "Copy as Markdown",
+    onPage: "On this page",
+    previousPage: "Previous",
+    nextPage: "Next",
+  },
+  fa: {
+    dir: "rtl",
+    url: `${site}fa/`,
+    other: { lang: "en", label: "English" },
+    title: "اسلاگ فارسی لاراول: پکیج Laravel Sluggable FA برای PHP، Go و Rust",
+    description:
+      "ساخت اسلاگ از متن فارسی برای Laravel PHP، Laravel Go و Laravel Rust. اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش و یکتا برای هر مدل.",
+    titles: {
+      install: "نصب Laravel Sluggable FA در PHP، Go یا Rust",
+      models: "اسلاگ فارسی برای مدل‌های لاراول",
+      find: "پیدا کردن مدل با اسلاگ فارسی",
+      text: "ساخت اسلاگ از متن فارسی",
+      settings: "تنظیمات Laravel Sluggable FA",
+      finglish: "اسلاگ فینگلیش از متن فارسی",
+      limits: "محدودیت‌های اسلاگ فارسی و دلیل انتخاب‌ها",
+    },
+    groups: { شروع: ["install", "models"], استفاده: ["find", "text"], تنظیم: ["settings", "finglish"], مرجع: ["limits"] },
+    headline: "اسلاگ فارسی برای لاراول در Rust، Go و PHP",
+    lead: "اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش.",
+    start: "شروع با نصب",
+    choose: "زبان خود را انتخاب کنید. همهٔ مثال‌ها با همان زبان نشان داده می‌شوند.",
+    see: "از عنوان تا اسلاگ",
+    seeLead: "سه عنوان، با هر دو سبک.",
+    table: ["عنوان", "با حروف فارسی", "فینگلیش"],
+    does: "چه کاری می‌کند",
+    features: [
+      ["text", "یک اسلاگ برای همه‌ی کیبوردها", "«ي» و «ك» عربی، نیم‌فاصله، اِعراب و رقم فارسی یا عربی اسلاگ را عوض نمی‌کنند."],
+      ["finglish", "حروف فارسی یا فینگلیش", "فهرستی از حدود ۲۵۰ کلمه‌ی پرکاربرد دارد و می‌توانید به آن اضافه کنید."],
+      ["models", "اسلاگ یکتا", "ردیف دوم -2 می‌گیرد و بعدی -3، با قواعد خود پایگاه داده."],
+      ["models", "لینک ثابت", "با تغییر عنوان، اسلاگ عوض نمی‌شود، مگر خودتان بخواهید."],
+      ["find", "هر چه تایپ شود پیدا می‌شود", "لینکی که با کیبورد عربی تایپ شده باشد هم صفحه‌اش را پیدا می‌کند."],
+      ["limits", "یکسان در هر سه زبان", "Go، Rust و PHP با عنوان‌های یکسان تست می‌شوند."],
+    ],
+    index: "راهنما",
+    guide: "راهنما",
+    source: "گیت‌هاب",
+    menuOfPackages: "پکیج‌ها",
+    packages: "همهٔ پکیج‌ها",
+    family: "از پکیج‌های اسپرکت",
+    brand: "اسپرکت",
+    spirket: "https://spirket.github.io/fa/",
+    made: "ساختهٔ",
+    author: "مرتضی نگهی",
+    skip: "رفتن به محتوا",
+    search: "جست‌وجو",
+    searchFor: "جست‌وجو در راهنما",
+    nothing: "چیزی پیدا نشد.",
+    language: "زبان کد",
+    theme: "تغییر حالت روشن و تیره",
+    menu: "فهرست",
+    copy: "کپی",
+    copied: "کپی شد",
+    markdown: "کپی به‌صورت Markdown",
+    onPage: "در این صفحه",
+    previousPage: "قبلی",
+    nextPage: "بعدی",
+  },
+};
+
+// The languages of the code, in the order of every menu. A new visitor sees the first one.
+const codes = { rust: "Rust", go: "Go", php: "PHP" };
+const firstCode = Object.keys(codes)[0];
+
+const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// Persian text reads from right to left inside code that doesn't, so each piece of it keeps to itself.
+const highlight = (source, language) =>
+  hljs
+    .highlight(source, { language: { sh: "bash" }[language] ?? language })
+    .value.replace(/(\/\/ )([^<\n]*[\u0600-\u06ff][^<\n]*)/g, '$1<bdi dir="rtl">$2</bdi>')
+    .replace(/(<span class="hljs-string">)([^<]*[\u0600-\u06ff][^<]*)(<\/span>)/g, "$1<bdi>$2</bdi>$3");
+
+const icon = (shape, kind = "") => `<svg class="icon ${kind}" viewBox="0 0 20 20" aria-hidden="true"><path d="${shape}"/></svg>`;
+const icons = {
+  search: icon("M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"),
+  theme: icon("M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"),
+  menu: icon("M3 6h14M3 10h14M3 14h14"),
+  copy: icon("M7 7V3h10v10h-4M3 7h10v10H3z"),
+  forward: icon("M4 10h12m-5-5 5 5-5 5", "arrow"),
+  back: icon("m12 5-5 5 5 5", "arrow"),
+};
+// The mark of Spirket, and the flags beside the name of the other language, as on spirket.github.io.
+const mark = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg>`;
+const flags = {
+  fa: `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>`,
+  en: `<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>`,
+};
+
+const copyButton = (text) => `<button type="button" class="copy" aria-label="${text.copy}" title="${text.copy}">${icons.copy}</button>`;
+
+function languageSwitch(text, label = "") {
+  return `<div class="switch" role="group" aria-label="${text.language}" dir="ltr">${Object.entries(codes)
+    .map(([id, title]) => `<button type="button" data-code="${id}">${label}${title}</button>`)
+    .join("")}</div>`;
+}
+
+// blocks reads the code of a guide: { go, rust, php } for a block in the three languages, or { only, language } for one.
+function blocks(source) {
+  const found = [];
+  const body = source.replace(/(?:```[a-z]+(?: (?:go|rust|php))?\n[^]*?\n```\n*)+/g, (group) => {
+    const parts = [...group.matchAll(/```([a-z]+)(?: (go|rust|php))?\n([^]*?)\n```/g)].map(([, language, tab, code]) => ({
+      language,
+      tab: tab ?? (language in codes ? language : undefined),
+      code,
+    }));
+    const tabs = parts.every((part) => part.tab) && parts.length === Object.keys(codes).length;
+    return (tabs ? [parts] : parts.map((part) => [part]))
+      .map((members) => {
+        found.push(members);
+        return `{{code ${found.length - 1}}}\n\n`;
+      })
+      .join("");
+  });
+
+  return { body, found };
+}
+
+function figure(members, text) {
+  if (members.length === 1) {
+    const [{ language, code }] = members;
+    return `<figure class="code prompt" dir="ltr"><pre tabindex="0"><code>${highlight(code, language)}</code></pre>${copyButton(text)}</figure>`;
+  }
+  const panels = Object.keys(codes).map((id) => {
+    const { language, code } = members.find((member) => member.tab === id);
+    return `<pre class="${id}" tabindex="0"><code>${highlight(code, language)}</code></pre>`;
+  });
+
+  return `<figure class="code" dir="ltr">${panels.join("")}${copyButton(text)}</figure>`;
+}
+
+// pagesOf splits a guide at its "##" headings.
+function pagesOf(id) {
+  const source = fs.readFileSync(path.join(__dirname, `${id}.md`), "utf8");
+  const pages = source.split(/^(?=## )/m).map((part) => {
+    const [, title, page, summary, body] = part.match(/^## (.*?) \{#([a-z-]+)\}\n\n> (.*)\n([^]*)$/);
+    return { id: page, title, summary, body };
+  });
+
+  return Object.entries(languages[id].groups).flatMap(([group, members]) =>
+    members.map((member) => ({ group, ...pages.find((page) => page.id === member) })),
+  );
+}
+
+function article(page, text) {
+  const contents = [];
+  const { body: source, found } = blocks(page.body);
+  const body = marked
+    .parse(source)
+    .replace(/<h3>(.*?) \{#([a-z-]+)\}<\/h3>/g, (_, title, anchor) => {
+      contents.push({ title, anchor });
+      return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
+    })
+    .replace(/<p>\{\{code (\d+)\}\}<\/p>/g, (_, at) => figure(found[at], text))
+    .replace(/<table>/g, '<div class="table" tabindex="0"><table>')
+    .replace(/<\/table>/g, "</table></div>");
+  if (/\{\{|\{#/.test(body)) throw new Error(`${page.id} has a mark that wasn't replaced`);
+
+  return {
+    contents,
+    // A slug in Persian letters reads from right to left, and everything else in code from left to right.
+    body: body.replace(/<code>([^<]*)/g, (_, code) => `<code dir="${/[\u0600-\u06ff]/.test(code) && !/[A-Za-z]/.test(code) ? "rtl" : "ltr"}">${code}`),
+  };
+}
+
+// markdown is the page for a reader that isn't a browser.
+const markdown = (page, text) =>
+  `# ${text.titles[page.id]}\n\n${page.summary}\n${page.body.replace(/^### (.*?) \{#[a-z-]+\}$/gm, "## $1").replace(/^```([a-z]+) (?:go|rust|php)$/gm, "```$1")}`;
+
+// sections are what the search looks through: each part of a page, without its marks.
+function sections(page, body) {
+  return body
+    .split(/(?=<h2 id=")/)
+    .map((part) => {
+      const heading = part.match(/^<h2 id="([a-z-]+)"><a[^>]*>(.*?)<\/a><\/h2>/);
+      const plain = part
+        .slice(heading?.[0].length ?? 0)
+        .replace(/<\/(p|td|th|li|pre|h2)>|<\/code>(?=<code)/g, " ")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#(?:39|x27);/g, "'")
+        .replace(/&amp;/g, "&")
+        .replace(/\s+/g, " ")
+        .trim();
+      return {
+        page: page.title,
+        title: heading?.[2].replace(/<[^>]+>/g, "") ?? "",
+        url: `${page.id}/${heading ? `#${heading[1]}` : ""}`,
+        text: heading ? plain : `${page.summary} ${plain}`,
+      };
+    })
+    .filter(({ text }) => text);
+}
+
+// linked is what search engines read about a page: https://schema.org in JSON-LD.
+function linked(id, at, title, description) {
+  const text = languages[id];
+  const author = { "@type": "Person", "@id": `${person}#person`, name: languages.en.author, alternateName: languages.fa.author, url: person };
+  const source = {
+    "@type": "SoftwareSourceCode",
+    "@id": `${site}#package`,
+    name,
+    alternateName: ["Laravel Sluggable FA", "Laravel Persian slug", "اسلاگ فارسی لاراول"],
+    description: languages.en.description,
+    url: site,
+    codeRepository: repository,
+    programmingLanguage: Object.values(codes),
+    license: "https://opensource.org/license/mit",
+    author,
+  };
+  const graph = at
+    ? [
+        { "@type": "TechArticle", headline: title, description, inLanguage: id, url: `${text.url}${at}`, author, about: { "@id": source["@id"] }, isPartOf: { "@id": `${text.url}#site` } },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name, item: text.url },
+            { "@type": "ListItem", position: 2, name: title, item: `${text.url}${at}` },
+          ],
+        },
+      ]
+    : [{ "@type": "WebSite", "@id": `${text.url}#site`, name, alternateName: text.title, url: text.url, inLanguage: id }, source];
+
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+}
+
+// footer has the author, and the ways into the project.
+function footer(id) {
+  const text = languages[id];
+
+  return `<footer><a class="family" href="${text.spirket}">${text.family}</a><span>${text.made} <a href="${person}" rel="author">${text.author}</a></span><a href="${text.spirket}packages/">${text.packages}</a><a href="${repository}">${text.source}</a><a href="${repository}/blob/main/LICENSE">MIT</a></footer>`;
+}
+
+function layout(id, { at = "", title, headline = title, description, kind, main }) {
+  const text = languages[id];
+  const up = "../".repeat((id === "fa") + (at !== ""));
+  const home = at ? "../" : "./";
+  // The way to the other language is in the bar, and in the menu of a narrow screen.
+  const other = `<a class="other" href="${up}${text.other.lang === "fa" ? "fa/" : ""}${at || (text.other.lang === "fa" ? "" : "./")}" lang="${text.other.lang}" hreflang="${text.other.lang}">${flags[text.other.lang]}${text.other.label}</a>`;
+
+  return `<!doctype html>
+<html lang="${id}" dir="${text.dir}" data-code="${firstCode}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  <meta name="description" content="${escape(description)}">
+  <meta name="author" content="${text.author}">
+  <link rel="canonical" href="${text.url}${at}">
+  <link rel="alternate" hreflang="en" href="${languages.en.url}${at}">
+  <link rel="alternate" hreflang="fa" href="${languages.fa.url}${at}">
+  <link rel="alternate" hreflang="x-default" href="${languages.en.url}${at}">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="${at ? "article" : "website"}">
+  <meta property="og:site_name" content="${name}">
+  <meta property="og:locale" content="${id === "fa" ? "fa_IR" : "en_US"}">
+  <meta property="og:locale:alternate" content="${id === "fa" ? "en_US" : "fa_IR"}">
+  <meta property="og:title" content="${escape(title)}">
+  <meta property="og:description" content="${escape(description)}">
+  <meta property="og:url" content="${text.url}${at}">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="${text.url}${at}index.md">
+  <script type="application/ld+json">${linked(id, at, headline, description)}</script>
+  <link rel="icon" href="${up}images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="${up}fonts/${id === "fa" ? "vazirmatn-arabic" : "schibsted-grotesk"}.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${up}style.css?v=${version}">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ${JSON.stringify(Object.keys(codes)).replace(/"/g, "'")}.includes(code) ? code : "${firstCode}"; } catch {}</script>
+  <script src="${up}site.js?v=${version}" defer></script>
+</head>
+<body class="${kind}" data-home="${home}">
+  <a class="skip" href="#content">${text.skip}</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="${text.spirket}">${mark}<span>${text.brand}</span></a><i aria-hidden="true">/</i><a class="name" href="${home}" dir="ltr">${name}</a></div>
+      <nav>
+        <a href="${home}install/"${kind === "docs" ? ' aria-current="true"' : ""}>${text.guide}</a>
+        <a href="${repository}">${text.source}</a>
+        <spirket-packages lang="${id}" current="${name}"><a href="${text.spirket}packages/">${text.menuOfPackages}</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="${text.search}">${icons.search}<span>${text.search}</span></button>
+        <div class="code-in"><span>${text.language}</span>${languageSwitch(text)}</div>
+        <button type="button" class="theme" aria-label="${text.theme}">${icons.theme}</button>
+        ${other}
+        ${kind === "docs" ? `<button type="button" class="menu" aria-expanded="false" aria-controls="menu" aria-label="${text.menu}">${icons.menu}</button>` : ""}
+      </div>
+    </div>
+  </header>
+${main.replace("<!--other-->", other)}
+  <p class="unseen" role="status" data-copied="${text.copied}"></p>
+  <dialog class="finder" aria-label="${text.searchFor}" data-nothing="${text.nothing}">
+    <form method="dialog">${icons.search}<input type="search" placeholder="${text.searchFor}" aria-label="${text.searchFor}" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>
+`;
+}
+
+function homePage(id, pages) {
+  const text = languages[id];
+  const code = (page, at) => blocks(pages.find((one) => one.id === page).body).found[at];
+  const guide = Object.keys(text.groups)
+    .map((group) => {
+      const items = pages.filter((page) => page.group === group).map((page) => `<li><a href="${page.id}/">${page.title}</a></li>`);
+      return `<div><h3>${group}</h3><ul>${items.join("")}</ul></div>`;
+    })
+    .join("\n        ");
+  const features = text.features
+    .map(([page, title, line]) => `<li><a href="${page}/"><strong>${title}</strong><span>${line}</span></a></li>`)
+    .join("\n        ");
+  const install = code("install", 0)
+    .map((member) => `<code class="${member.tab}">${escape(member.code)}</code>`)
+    .join("");
+  const rows = examples
+    .map(
+      ([title, persian, finglish]) =>
+        `<tr><td data-label="${text.table[0]}"><bdi lang="fa" dir="rtl">${title}</bdi></td><td data-label="${text.table[1]}"><code dir="rtl" lang="fa">${persian}</code></td><td data-label="${text.table[2]}"><code dir="ltr">${finglish}</code></td></tr>`,
+    )
+    .join("");
+
+  return layout(id, {
+    title: text.title,
+    description: text.description,
+    kind: "home",
+    main: `  <main id="content">
+    <section class="hero">
+      <div class="promise">
+        <h1>${text.headline}</h1>
+        <p>${text.lead}</p>
+        <a class="button" href="install/">${text.start}${icons.forward}</a>
+      </div>
+      <div class="try">
+        <p>${text.choose}</p>
+        ${languageSwitch(text, "Laravel ")}
+        <div class="command" dir="ltr">${install}${copyButton(text)}</div>
+        ${figure(code("text", 0), text)}
+      </div>
+    </section>
+    <section class="day">
+      <h2>${text.see}</h2>
+      <p>${text.seeLead}</p>
+      <div class="table slugs" tabindex="0"><table><thead><tr>${text.table.map((heading) => `<th>${heading}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+    </section>
+    <section class="does">
+      <h2>${text.does}</h2>
+      <ul>
+        ${features}
+      </ul>
+    </section>
+    <section class="index" id="guide">
+      <h2>${text.index}</h2>
+      <div>
+        ${guide}
+      </div>
+    </section>
+    ${footer(id)}
+  </main>`,
+  });
+}
+
+function docsPage(id, pages, index) {
+  const text = languages[id];
+  const page = pages[index];
+  const { contents, body } = article(page, text);
+  const menu = Object.keys(text.groups)
+    .map((group) => {
+      const items = pages
+        .filter((one) => one.group === group)
+        .map((one) => `<li><a href="../${one.id}/"${one === page ? ' aria-current="page"' : ""}>${one.title}</a></li>`);
+      return `<strong>${group}</strong><ul>${items.join("")}</ul>`;
+    })
+    .join("\n        ");
+  const toc = contents.map(({ title, anchor }) => `<li><a href="#${anchor}">${title}</a></li>`).join("");
+  const step = (one, label, kind) =>
+    one ? `<a class="${kind}" href="../${one.id}/"><span>${label}</span><strong>${one.title}</strong></a>` : "<span></span>";
+
+  return layout(id, {
+    at: `${page.id}/`,
+    title: `${text.titles[page.id]} | Laravel Sluggable FA`,
+    headline: text.titles[page.id],
+    description: page.summary,
+    kind: "docs",
+    main: `  <div class="columns">
+    <aside id="menu">
+      <p class="ways"><a class="all" href="${text.spirket}packages/">${icons.back}${text.packages}</a><!--other--></p>
+      <nav aria-label="${text.guide}">
+        ${menu}
+      </nav>
+    </aside>
+    <main id="content">
+      <h1>${text.titles[page.id]}</h1>
+      <p class="lead">${page.summary}</p>
+      <div class="text">
+${body}
+      </div>
+      <nav class="steps" aria-label="${text.previousPage} / ${text.nextPage}">${step(pages[index - 1], text.previousPage, "previous")}${step(pages[index + 1], text.nextPage, "next")}</nav>
+      ${footer(id)}
+    </main>
+    <div class="side">
+      <button type="button" class="markdown">${icons.copy}<span>${text.markdown}</span></button>
+      ${contents.length > 1 ? `<nav class="toc" aria-label="${text.onPage}"><strong>${text.onPage}</strong><ul>${toc}</ul></nav>` : ""}
+    </div>
+  </div>`,
+  });
+}
+
+const addresses = [""];
+const index = [];
+for (const id of Object.keys(languages)) {
+  const text = languages[id];
+  const root = id === "en" ? docs : path.join(docs, id);
+  const pages = pagesOf(id);
+  const write = (file, content) => {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), content);
+  };
+  const list = pages.map((page) => `- [${text.titles[page.id]}](${text.url}${page.id}/index.md): ${page.summary}`).join("\n");
+
+  write("index.html", homePage(id, pages));
+  write("index.md", `# ${text.title}\n\n${text.description}\n\n${text.lead}\n\n${list}\n`);
+  pages.forEach((page, at) => {
+    write(`${page.id}/index.html`, docsPage(id, pages, at));
+    write(`${page.id}/index.md`, markdown(page, text));
+    if (id === "en") addresses.push(`${page.id}/`);
+  });
+  index.push(`## ${text.index}\n\n${list}`);
+  write("search.json", JSON.stringify(pages.flatMap((page) => sections(page, article(page, text).body))));
+}
+
+// llms.txt lists the pages for language models, as https://llmstxt.org describes.
+fs.writeFileSync(
+  path.join(docs, "llms.txt"),
+  `# ${name}\n\n> ${languages.en.description}\n\n${index.join("\n\n")}\n\n## Source\n\n- [Repository](${repository})\n- Author: ${languages.en.author}\n`,
+);
+
+const alternates = (at) =>
+  [
+    ["en", languages.en.url],
+    ["fa", languages.fa.url],
+    ["x-default", languages.en.url],
+  ]
+    .map(([language, url]) => `    <xhtml:link rel="alternate" hreflang="${language}" href="${url}${at}"/>`)
+    .join("\n");
+fs.writeFileSync(
+  path.join(docs, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${Object.values(languages)
+  .flatMap(({ url }) => addresses.map((at) => `  <url>\n    <loc>${url}${at}</loc>\n${alternates(at)}\n  </url>`))
+  .join("\n")}
+</urlset>
+`,
+);
+
+// GitHub Pages shows 404.html at any depth, so its links are whole addresses.
+fs.writeFileSync(
+  path.join(docs, "404.html"),
+  `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page not found | Laravel Sluggable FA</title>
+  <link rel="icon" href="${site}images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="${site}style.css?v=${version}">
+</head>
+<body class="lost">
+  <main>
+    <h1>No page has this slug</h1>
+    <p><a class="button" href="${site}">Go to the first page${icons.forward}</a></p>
+    <p lang="fa" dir="rtl"><a href="${languages.fa.url}">این صفحه وجود ندارد. رفتن به صفحهٔ اول</a></p>
+  </main>
+</body>
+</html>
+`,
+);

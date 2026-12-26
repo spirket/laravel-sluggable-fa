@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-code="rust">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make a slug from Persian text | Laravel Sluggable FA</title>
+  <meta name="description" content="Make a slug from any text, in the style of the settings or in Finglish.">
+  <meta name="author" content="Morteza Negahi">
+  <link rel="canonical" href="https://spirket.github.io/laravel-sluggable-fa/text/">
+  <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/text/">
+  <link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-sluggable-fa/fa/text/">
+  <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-sluggable-fa/text/">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="laravel-sluggable-fa">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fa_IR">
+  <meta property="og:title" content="Make a slug from Persian text | Laravel Sluggable FA">
+  <meta property="og:description" content="Make a slug from any text, in the style of the settings or in Finglish.">
+  <meta property="og:url" content="https://spirket.github.io/laravel-sluggable-fa/text/">
+  <meta name="twitter:card" content="summary">
+  <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-sluggable-fa/text/index.md">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Make a slug from Persian text","description":"Make a slug from any text, in the style of the settings or in Finglish.","inLanguage":"en","url":"https://spirket.github.io/laravel-sluggable-fa/text/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/"},{"@type":"ListItem","position":2,"name":"Make a slug from Persian text","item":"https://spirket.github.io/laravel-sluggable-fa/text/"}]}]}</script>
+  <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css?v=493ad582">
+  <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
+  <script src="../site.js?v=493ad582" defer></script>
+</head>
+<body class="docs" data-home="../">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="bar">
+    <div class="inner">
+      <div class="names"><a class="brand" href="https://spirket.github.io/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3v10c0 8 3 13 8 15M27 3v10c0 8-3 13-8 15"/><path class="day" d="M13.75 7h4.5v13h-4.5z"/></svg><span>Spirket</span></a><i aria-hidden="true">/</i><a class="name" href="../" dir="ltr">laravel-sluggable-fa</a></div>
+      <nav>
+        <a href="../install/" aria-current="true">Guide</a>
+        <a href="https://github.com/spirket/laravel-sluggable-fa">GitHub</a>
+        <spirket-packages lang="en" current="laravel-sluggable-fa"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
+        <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
+        <a class="other" href="../fa/text/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="columns">
+    <aside id="menu">
+      <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/text/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
+      <nav aria-label="Guide">
+        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../models/">Models</a></li></ul>
+        <strong>Use it</strong><ul><li><a href="../find/">Find a model</a></li><li><a href="../text/" aria-current="page">Text without a model</a></li></ul>
+        <strong>Set it up</strong><ul><li><a href="../settings/">Settings</a></li><li><a href="../finglish/">Finglish</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../limits/">Good to know</a></li></ul>
+      </nav>
+    </aside>
+    <main id="content">
+      <h1>Make a slug from Persian text</h1>
+      <p class="lead">Make a slug from any text, in the style of the settings or in Finglish.</p>
+      <div class="text">
+<h2 id="call"><a href="#call">One call</a></h2>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>)     <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="go" tabindex="0"><code dir="ltr">slug.Make(<span class="hljs-string"><bdi>&quot;كتابهاي تاريخي ۱۴۰۵&quot;</bdi></span>)    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+slug.Finglish(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>) <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">make</span>(<span class="hljs-string"><bdi>&#x27;كتابهاي تاريخي ۱۴۰۵&#x27;</bdi></span>);    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+<span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&#x27;قیمت طلا در ۱۴۰۵&#x27;</bdi></span>); <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<h2 id="examples"><a href="#examples">What a slug looks like</a></h2>
+<div class="table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Title</th>
+<th>Persian style</th>
+<th>Finglish style</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span dir="rtl">آموزش برنامه‌نویسی لاراول</span></td>
+<td><code dir="rtl">آموزش-برنامه-نویسی-لاراول</code></td>
+<td><code dir="ltr">amoozesh-barnamenevisi-laravel</code></td>
+</tr>
+<tr>
+<td><span dir="rtl">قیمت طلا در ۱۴۰۵</span></td>
+<td><code dir="rtl">قیمت-طلا-در-1405</code></td>
+<td><code dir="ltr">gheymat-tala-dar-1405</code></td>
+</tr>
+<tr>
+<td><span dir="rtl">خانۀ ما، شهرِ ما؟</span></td>
+<td><code dir="rtl">خانه-ما-شهر-ما</code></td>
+<td><code dir="ltr">khane-ma-shahr-ma</code></td>
+</tr>
+</tbody></table></div>
+<p>Arabic <span dir="rtl">ي</span> and <span dir="rtl">ك</span>, half-spaces, vowel marks, and Persian or Arabic digits don&#39;t change a slug.</p>
+
+      </div>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../find/"><span>Previous</span><strong>Find a model</strong></a><a class="next" href="../settings/"><span>Next</span><strong>Settings</strong></a></nav>
+      <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-sluggable-fa">GitHub</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/LICENSE">MIT</a></footer>
+    </main>
+    <div class="side">
+      <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#call">One call</a></li><li><a href="#examples">What a slug looks like</a></li></ul></nav>
+    </div>
+  </div>
+  <p class="unseen" role="status" data-copied="Copied"></p>
+  <dialog class="finder" aria-label="Search the guide" data-nothing="Nothing found.">
+    <form method="dialog"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off"><button aria-label="Esc">Esc</button></form>
+    <ol></ol>
+  </dialog>
+</body>
+</html>

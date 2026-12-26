@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Builds the site in docs/ from en.md and fa.md: npm install && npm run build",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "highlight.js": "^11.11.0",
+    "marked": "^16.0.0"
+  }
+}

@@ -13,6 +13,8 @@ To use the package in an application, read `resources/boost/skills/laravel-slugg
 | `slug.*` | Text to slug |
 | `model.*`, `php/src/Slugger.php`, `php/src/HasSlug.php` | Unique slugs for models |
 | `words.json`, `testdata/slugs.json`, `LICENSE` | Shared data. `rust/` has a copy of each, and a test compares them. `php/resources/words.php` is built from `words.json` |
+| `tools/docs/` | The source of the site: `en.md`, `fa.md`, and `build.js` |
+| `docs/` | The site on GitHub Pages. Only `style.css`, `site.js`, `fonts/`, and `images/` are written by hand |
 
 ## Checks
 
@@ -20,6 +22,7 @@ To use the package in an application, read `resources/boost/skills/laravel-slugg
 gofmt -l . && go vet ./... && go test ./...
 cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 composer install && composer test && composer analyse && composer format -- --test
+cd tools/docs && npm install && npm run build
 ```
 
 PostgreSQL and MySQL are tested only when `SLUG_TEST_POSTGRES_URL` and `SLUG_TEST_MYSQL_URL` are set, and `SLUG_TEST_DATABASE_URL` for PHP.
@@ -30,5 +33,6 @@ PostgreSQL and MySQL are tested only when `SLUG_TEST_POSTGRES_URL` and `SLUG_TES
 - After you change `words.json`, copy it to `rust/` and run `composer resources`.
 - A slug's own slug is itself. Links are saved in databases, so a change that gives an old title a new slug belongs in the changelog.
 - The database decides whether two slugs are equal, never the code, because collations differ.
-- Write each change of the guide in `README.md` and `README.fa.md`.
+- Write each change of the guide in `README.md` and `README.fa.md`, and in `tools/docs/en.md` and `fa.md`. Never edit a page in `docs/`: edit `tools/docs/` and build.
+- `docs/` and `tools/` have a `go.mod` only to keep them out of the module that Go downloads.
 - Don't publish, tag, or change a version. The maintainer does that.
