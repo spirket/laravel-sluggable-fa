@@ -441,15 +441,16 @@ if (demo && window.spirketSlug) {
   const guess = demo.querySelector(".guess");
   const none = demo.querySelector(".none");
   const made = (kind) => demo.querySelector(`[data-slug="${kind}"]`);
-  const write = () => {
-    const persian = spirketSlug.persian(input.value);
-    const { slug, guessed } = spirketSlug.finglish(input.value);
+  const write = (title = input.value, typed = false) => {
+    const persian = spirketSlug.persian(title);
+    const { slug, guessed } = spirketSlug.finglish(title);
     made("persian").querySelector("b").textContent = persian;
     made("finglish").querySelector("b").textContent = slug;
-    for (const kind of ["persian", "finglish"]) made(kind).parentElement.hidden = !persian;
-    none.hidden = Boolean(persian) || !input.value.trim();
+    // An empty field keeps its two lines, so that the box doesn't change its height.
+    for (const kind of ["persian", "finglish"]) made(kind).parentElement.hidden = !persian && Boolean(title.trim());
+    none.hidden = Boolean(persian) || !title.trim();
     // Only the words of the list are sure to be right, and the page says which ones aren't.
-    guess.hidden = !guessed.length;
+    guess.hidden = typed || !guessed.length;
     guess.replaceChildren(guess.dataset.label, " ");
     guessed.slice(0, 4).forEach(([word, latin], at) => {
       const pair = document.createElement("b");
@@ -459,7 +460,7 @@ if (demo && window.spirketSlug) {
     guess.append(". ", Object.assign(document.createElement("a"), { href: demo.dataset.words, textContent: demo.dataset.own }));
     for (const chip of demo.querySelectorAll("[data-title]")) chip.setAttribute("aria-pressed", chip.dataset.title === input.value);
   };
-  input.addEventListener("input", write);
+  input.addEventListener("input", () => write());
   demo.addEventListener("submit", (event) => event.preventDefault());
   demo.addEventListener("click", ({ target }) => {
     const chip = target.closest("[data-title]");
@@ -468,4 +469,53 @@ if (demo && window.spirketSlug) {
     write();
   });
   write();
+
+  // Until the visitor touches the box, sample titles type themselves into the field, one letter
+  // at a time. The first touch stops that for good and leaves the field empty.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const titles = [...demo.querySelectorAll("[data-title]")].map((chip) => chip.dataset.title);
+    const live = demo.querySelector("[aria-live]");
+    const layer = Object.assign(document.createElement("span"), { className: "typed", dir: "rtl", lang: "fa", ariaHidden: "true" });
+    const text = document.createElement("span");
+    layer.append(text, document.createElement("i"));
+    let at = 0;
+    let shown = [...titles[0]];
+    let grow = false;
+    let timer;
+    const step = () => {
+      const whole = [...titles[at]];
+      let wait = 35;
+      if (grow) {
+        shown = whole.slice(0, shown.length + 1);
+        grow = shown.length < whole.length;
+        wait = grow ? 60 + Math.random() * 80 : 1800;
+      } else {
+        shown.pop();
+        if (!shown.length) {
+          at = (at + 1) % titles.length;
+          grow = true;
+          wait = 450;
+        }
+      }
+      text.textContent = shown.join("");
+      write(text.textContent, true);
+      timer = setTimeout(step, wait);
+    };
+    const stop = () => {
+      if (!layer.isConnected) return;
+      clearTimeout(timer);
+      layer.remove();
+      demo.classList.remove("typing");
+      live.setAttribute("aria-live", "polite");
+      write();
+    };
+    text.textContent = titles[0];
+    input.value = "";
+    input.after(layer);
+    demo.classList.add("typing");
+    live.setAttribute("aria-live", "off");
+    write(titles[0], true);
+    for (const touch of ["pointerdown", "focusin", "keydown"]) demo.addEventListener(touch, stop);
+    timer = setTimeout(step, 1800);
+  }
 }
