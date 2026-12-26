@@ -382,3 +382,13 @@ code[dir="rtl"], pre bdi { font-family: Vazirmatn, system-ui, sans-serif; font-v
   .docs :is(.bar .inner, .tools) { gap: .125rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* A table of names in Go, Rust, and PHP with what they do: on a narrow screen each row is the names, then the text. */
+.text td:last-child code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 40rem) {
+  .table:has(th:nth-child(4):last-child:empty) thead { display: none; }
+  .table:has(th:nth-child(4):last-child:empty) :is(table, tbody) { display: block; }
+  .table:has(th:nth-child(4):last-child:empty) tr { display: flex; flex-wrap: wrap; gap: .4rem .5rem; padding-block: .85rem; border-block-end: 1px solid var(--line); }
+  .table:has(th:nth-child(4):last-child:empty) td { display: block; padding: 0; border: 0; }
+  .table:has(th:nth-child(4):last-child:empty) td:last-child { flex-basis: 100%; }
+}
