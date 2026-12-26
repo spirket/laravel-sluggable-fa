@@ -440,7 +440,7 @@ function homePage(id, pages) {
       </div>
       <form class="demo" data-own="${text.own}" data-words="finglish/#words">
         <label for="title">${text.tryIt}</label>
-        <input id="title" name="title" lang="fa" dir="auto" value="${escape(examples[0])}" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <input id="title" name="title" lang="fa" dir="auto" value="${escape(examples[0])}" placeholder="${escape(examples[0])}" autocomplete="off" spellcheck="false" enterkeyhint="done">
         <div class="titles" role="group" aria-label="${text.tryHint}">${chips}</div>
         <div class="results" aria-live="polite">
           ${output(text.styles[0], slugs.persian(examples[0]), "persian")}
