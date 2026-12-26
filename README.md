@@ -110,6 +110,20 @@ A slug that you set yourself is cleaned and made unique too. An empty one is mad
 | `Separator` | `separator` | `separator` | `-` or `_`, for this model |
 | `MaxLength` | `max_length` | `maxLength` | The most characters, for this model |
 
+An example of each option, with what the package saves:
+
+| Option | Saved | Slug |
+| --- | --- | --- |
+| `From` with `name` and `brand` | گوشی گلکسی and سامسونگ | `گوشی-گلکسی-سامسونگ` |
+| No option, the title قیمت طلا three times | | `قیمت-طلا`, `قیمت-طلا-2`, `قیمت-طلا-3` |
+| `Scope` with `shop_id` | The same name in shop 1, in shop 1 again, and in shop 2 | `گوشی-گلکسی`, `گوشی-گلکسی-2`, `گوشی-گلکسی` |
+| `OnUpdate` | The title changes from قیمت طلا to قیمت سکه | `قیمت-سکه` (without it: `قیمت-طلا`) |
+| `Style` with Finglish | قیمت طلا | `gheymat-tala` |
+| `Separator` with `_` | قیمت طلا twice | `قیمت_طلا`, `قیمت_طلا_2` |
+| `MaxLength` with 20 | آموزش برنامه‌نویسی لاراول برای مبتدیان twice | `آموزش-برنامه-نویسی`, `آموزش-برنامه-نویسی-2` |
+
+The [guide](https://spirket.github.io/laravel-sluggable-fa/models/#examples) has the code of each one in Go, Rust, and PHP.
+
 ## Find a model
 
 A link that someone typed with an Arabic keyboard finds its page too.
