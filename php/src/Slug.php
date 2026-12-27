@@ -2,6 +2,7 @@
 
 namespace Negahi\Sluggable;
 
+use Closure;
 use Illuminate\Support\Str;
 
 /** Makes slugs from Persian text. */
@@ -21,6 +22,23 @@ final class Slug
     public static function finglish(string $text): string
     {
         return self::write($text, Settings::current()->with(style: Style::Finglish));
+    }
+
+    /**
+     * Asks the application for the settings, such as those that an admin changes in a panel:
+     *
+     *     Slug::settingsUsing(fn () => Cache::get('slugs'));
+     *
+     * The keys are those of config/sluggable-fa.php, and one that is missing, null, or '' comes
+     * from there. The closure runs for each slug that is made or found, and its answer is never
+     * kept, so a change applies at once in Octane and queue workers too. Settings that can't be
+     * used, such as an unknown style, are reported, and those of the configuration are used.
+     *
+     * @param  (Closure(): (array<string, mixed>|null))|null  $settings
+     */
+    public static function settingsUsing(?Closure $settings): void
+    {
+        Settings::resolveUsing($settings);
     }
 
     /** @internal */

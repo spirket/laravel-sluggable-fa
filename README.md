@@ -154,6 +154,8 @@ With a scope, limit the rows as well: `slug.Find` takes functions that change th
 
 Two more are set in code, with `slug.New(func(cfg *slug.Config) { ... })` in Go, the `SluggableConfig` section in Rust, and `config/sluggable-fa.php` in PHP (`php artisan vendor:publish --tag=sluggable-fa-config`): Persian digits, and your own Finglish words.
 
+For settings that an admin changes in a panel, use `slug.SettingsUsing` in Go, `settings_using` in Rust, or `Slug::settingsUsing` in PHP. A change applies without a restart. [How it works](https://spirket.github.io/laravel-sluggable-fa/settings/#panel)
+
 ### Finglish
 
 Persian doesn't write its short vowels, so no program can spell every word correctly. Words in [words.json](words.json) are right, and the others are a guess: <span dir="rtl">راحت</span> becomes `raht`. Add the names that matter to you, such as brands. A key can have several words:

@@ -2,6 +2,7 @@
 
 namespace Negahi\Sluggable\Tests;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use InvalidArgumentException;
 use Negahi\Sluggable\Settings;
 use Negahi\Sluggable\Slug;
@@ -92,6 +93,50 @@ final class SlugTest extends TestCase
         config(['sluggable-fa' => $settings]);
         $this->expectException(InvalidArgumentException::class);
         Slug::finglish('طلا');
+    }
+
+    public function test_settings_from_the_application(): void
+    {
+        config(['sluggable-fa.separator' => '_']);
+        $saved = null;
+        Slug::settingsUsing(function () use (&$saved): ?array {
+            return $saved;
+        });
+        $this->assertSame('قیمت_طلا', Slug::make('قیمت طلا'));
+
+        // Each change applies to the next slug, and what is empty comes from the configuration.
+        $saved = ['style' => 'finglish', 'separator' => '', 'max_length' => null];
+        $this->assertSame('gheymat_tala', Slug::make('قیمت طلا'));
+        $saved = ['separator' => '-', 'max_length' => 10, 'persian_digits' => true];
+        $this->assertSame(['قیمت-طلا', 'طلا-۱۴۰۵'], [Slug::make('قیمت طلا 1405'), Slug::make('طلا 1405')]);
+        $saved = ['words' => ['طلا' => 'gold']];
+        $this->assertSame('gold', Slug::finglish('طلا'));
+
+        Slug::settingsUsing(null);
+        $this->assertSame('tala', Slug::finglish('طلا'));
+    }
+
+    public function test_settings_of_the_application_that_are_wrong_leave_the_configuration(): void
+    {
+        [$saved, $reported] = [null, 0];
+        $this->app->make(ExceptionHandler::class)->reportable(function (InvalidArgumentException $e) use (&$reported): bool {
+            $reported++;
+
+            return false;
+        });
+        Slug::settingsUsing(function () use (&$saved): ?array {
+            // The function can save a model that has a slug.
+            Slug::make('طلا');
+
+            return $saved;
+        });
+        foreach ([['style' => 'arabic'], ['max_length' => 3], ['words' => ['!' => 'x']]] as $wrong) {
+            $saved = $wrong + ['separator' => '_'];
+            $this->assertSame(['قیمت-طلا', 'قیمت-طلا'], [Slug::make('قیمت طلا'), Slug::make('قیمت طلا')]);
+        }
+        $this->assertSame(3, $reported);
+        $saved = ['separator' => '_'];
+        $this->assertSame('قیمت_طلا', Slug::make('قیمت طلا'));
     }
 
     public function test_it_works_outside_laravel(): void

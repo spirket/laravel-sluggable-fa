@@ -13,6 +13,7 @@ final class SluggableServiceProvider extends ServiceProvider
 
         $app = $this->app;
         Settings::use(static fn (): array => (array) $app->make('config')->get('sluggable-fa'));
+        Settings::resolveUsing(null);
     }
 
     public function boot(): void

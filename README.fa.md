@@ -168,6 +168,8 @@ class Post extends Model
 
 دو تنظیم دیگر در کد هستند: رقم فارسی و کلمه‌های فینگلیش خودتان. در Go با `slug.New(func(cfg *slug.Config) { ... })`، در Rust با بخش `SluggableConfig` و در PHP با فایل `config/sluggable-fa.php` (دستور `php artisan vendor:publish --tag=sluggable-fa-config`).
 
+برای تنظیماتی که مدیر در پنل عوض می‌کند، از `slug.SettingsUsing` در Go، `settings_using` در Rust یا `Slug::settingsUsing` در PHP استفاده کنید. تغییر بدون راه‌اندازی دوباره اثر می‌کند. [بیشتر](https://spirket.github.io/laravel-sluggable-fa/fa/settings/#panel)
+
 ### فینگلیش
 
 فارسی مصوت‌های کوتاه را نمی‌نویسد، پس هیچ برنامه‌ای همه‌ی کلمه‌ها را درست نمی‌نویسد. کلمه‌های [words.json](words.json) درست‌اند و بقیه حدس است: «راحت» می‌شود `raht`. نام‌های مهم خودتان، مثل برندها، را اضافه کنید. هر کلید می‌تواند چند کلمه باشد:

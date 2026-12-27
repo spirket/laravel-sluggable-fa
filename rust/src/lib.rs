@@ -8,7 +8,7 @@ mod letters;
 mod model;
 mod slug;
 
-pub use config::{SluggableConfig, SluggableServiceProvider, configure};
+pub use config::{SluggableConfig, SluggableServiceProvider, configure, settings_using};
 pub use error::Error;
 pub use model::{SlugOptions, SlugText};
 pub use slug::{Style, finglish, slug};

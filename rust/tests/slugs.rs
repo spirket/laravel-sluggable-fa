@@ -1,4 +1,4 @@
-use laravel_sluggable_fa::{SluggableConfig, configure, finglish, slug};
+use laravel_sluggable_fa::{SluggableConfig, configure, finglish, settings_using, slug};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// The settings are the process's, so the tests that read or change them take turns.
@@ -122,6 +122,60 @@ fn bad_settings() {
         assert!(configure(config).is_err());
     }
     assert_eq!(slug("طلا"), "طلا");
+}
+
+/// The function of `settings_using` stays, so at the end it leaves the configuration as it is.
+#[test]
+fn settings_from_the_application() {
+    static SAVED: Mutex<Option<SluggableConfig>> = Mutex::new(None);
+    let save = |change: fn(&mut SluggableConfig)| {
+        let mut config = SluggableConfig {
+            style: String::new(),
+            separator: String::new(),
+            max_length: 0,
+            ..SluggableConfig::default()
+        };
+        change(&mut config);
+        *SAVED.lock().unwrap() = Some(config);
+    };
+
+    let _guard = with(|config| config.separator = "_".into());
+    settings_using(|config| {
+        if let Some(saved) = &*SAVED.lock().unwrap() {
+            config.clone_from(saved);
+        }
+    });
+    assert_eq!(slug("قیمت طلا"), "قیمت_طلا");
+
+    // Each change applies to the next slug, and what is empty comes from the configuration.
+    save(|config| config.style = "finglish".into());
+    assert_eq!(slug("قیمت طلا"), "gheymat_tala");
+    save(|config| {
+        config.separator = "-".into();
+        config.max_length = 10;
+        config.persian_digits = true;
+    });
+    assert_eq!(slug("قیمت طلا 1405"), "قیمت-طلا");
+    assert_eq!(slug("طلا 1405"), "طلا-۱۴۰۵");
+    save(|config| config.words = [("طلا".to_owned(), "gold".to_owned())].into());
+    assert_eq!(finglish("طلا"), "gold");
+
+    // Settings that can't be used leave the configuration, and a later answer works again.
+    let wrong: [fn(&mut SluggableConfig); 3] = [
+        |config| config.style = "arabic".into(),
+        |config| config.max_length = 3,
+        |config| config.words = [("!".to_owned(), "x".to_owned())].into(),
+    ];
+    for change in wrong {
+        save(change);
+        SAVED.lock().unwrap().as_mut().unwrap().separator = "-".into();
+        assert_eq!(slug("قیمت طلا"), "قیمت_طلا");
+        assert_eq!(slug("قیمت طلا"), "قیمت_طلا");
+    }
+    save(|config| config.separator = "-".into());
+    assert_eq!(slug("قیمت طلا"), "قیمت-طلا");
+
+    *SAVED.lock().unwrap() = None;
 }
 
 /// Every mix of these characters makes a slug that is clean, and whose own slug is itself.
