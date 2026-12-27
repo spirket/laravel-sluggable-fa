@@ -104,11 +104,14 @@ final class SlugTest extends TestCase
         });
         $this->assertSame('قیمت_طلا', Slug::make('قیمت طلا'));
 
-        // Each change applies to the next slug, and what is empty comes from the configuration.
+        // Each change applies to the next request, and what is empty comes from the configuration.
+        $this->app->forgetScopedInstances();
         $saved = ['style' => 'finglish', 'separator' => '', 'max_length' => null];
         $this->assertSame('gheymat_tala', Slug::make('قیمت طلا'));
+        $this->app->forgetScopedInstances();
         $saved = ['separator' => '-', 'max_length' => 10, 'persian_digits' => true];
         $this->assertSame(['قیمت-طلا', 'طلا-۱۴۰۵'], [Slug::make('قیمت طلا 1405'), Slug::make('طلا 1405')]);
+        $this->app->forgetScopedInstances();
         $saved = ['words' => ['طلا' => 'gold']];
         $this->assertSame('gold', Slug::finglish('طلا'));
 
@@ -131,10 +134,12 @@ final class SlugTest extends TestCase
             return $saved;
         });
         foreach ([['style' => 'arabic'], ['max_length' => 3], ['words' => ['!' => 'x']]] as $wrong) {
+            $this->app->forgetScopedInstances();
             $saved = $wrong + ['separator' => '_'];
             $this->assertSame(['قیمت-طلا', 'قیمت-طلا'], [Slug::make('قیمت طلا'), Slug::make('قیمت طلا')]);
         }
         $this->assertSame(3, $reported);
+        $this->app->forgetScopedInstances();
         $saved = ['separator' => '_'];
         $this->assertSame('قیمت_طلا', Slug::make('قیمت طلا'));
     }

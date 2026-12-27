@@ -87,15 +87,20 @@ settings_using(|config| {
 ```
 
 ```php
-// app/Providers/AppServiceProvider.php, in boot(). The panel saves an array with the keys of config/sluggable-fa.php:
-// Cache::forever('slugs', ['style' => 'finglish', 'words' => ['راحت' => 'rahat']]);
-use Illuminate\Support\Facades\Cache;
+// app/Providers/AppServiceProvider.php, in boot(). Setting is your own model, whose value is an array with the keys of config/sluggable-fa.php:
+// Setting::create(['name' => 'slugs', 'value' => ['style' => 'finglish', 'words' => ['راحت' => 'rahat']]]);
+use App\Models\Setting;
 use Negahi\Sluggable\Slug;
 
-Slug::settingsUsing(fn () => Cache::get('slugs'));
+Slug::settingsUsing(fn () => Setting::firstWhere('name', 'slugs')?->value);
 ```
 
-The function runs for each slug that is made or found, and the package never keeps its answer. A change applies at once, without a restart of the server, Octane, or a queue worker. Slugs that are already saved stay as they are. In Go and Rust, the function can't make slugs itself.
+The package asks the function again and again, so a change applies without a restart of the server, Octane, or a queue worker:
+
+- **PHP:** once in each request and each queue job, when a slug first needs the settings. The function can read the database, which costs one query. A change applies to the next request or job. A command of yours that never ends calls `app()->forgetScopedInstances()` in its loop.
+- **Go and Rust:** for each slug that is made or found, so a change applies at once. The function reads what the application keeps in memory, as above, and can't make slugs itself.
+
+Slugs that are already saved stay as they are.
 
 A setting that is missing, `null`, an empty text, or a length of 0 comes from the fallback. An empty list of words is used as it is.
 

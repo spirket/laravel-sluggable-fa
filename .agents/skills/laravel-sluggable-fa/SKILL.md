@@ -13,4 +13,4 @@ description: Make URL slugs from Persian (Farsi) titles in Laravel Go, Laravel R
 - Read a page by its link with `slug.Find[Post](ctx, text)`, `Post::slugs().find(&text)`, or `Post::findBySlug($text)`, which accept links typed on an Arabic keyboard.
 - A slug stays the same when the title changes. `OnUpdate`, `on_update()`, or `onUpdate: true` changes that and breaks old links, so ask first.
 - Finglish guesses the vowels of words that aren't in its list. Add brand and product names to `Words`, `words`, or `'words'` in the settings.
-- For settings that an admin changes in a panel, give `slug.SettingsUsing` (Go), `settings_using` (Rust), or `Slug::settingsUsing` (PHP) a function that returns them. It runs for each slug, so read from memory or a cache. The configuration is the fallback.
+- For settings that an admin changes in a panel, give `slug.SettingsUsing` (Go), `settings_using` (Rust), or `Slug::settingsUsing` (PHP) a function that returns them. In PHP it runs once in a request or a queue job, and can read the database. In Go and Rust it runs for each slug, and reads from memory. The configuration is the fallback.

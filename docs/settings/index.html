@@ -147,13 +147,18 @@ slug.SettingsUsing(<span class="hljs-function"><span class="hljs-keyword">func</
 		cfg.Style = panel.Style
 		cfg.Words = panel.Words
 	}
-})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// app/Providers/AppServiceProvider.php, in boot(). The panel saves an array with the keys of config/sluggable-fa.php:</span>
-<span class="hljs-comment">// <bdi dir="rtl">Cache::forever(&#x27;slugs&#x27;, [&#x27;style&#x27; =&gt; &#x27;finglish&#x27;, &#x27;words&#x27; =&gt; [&#x27;راحت&#x27; =&gt; &#x27;rahat&#x27;]]);</bdi></span>
-<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Cache</span>;
+})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// app/Providers/AppServiceProvider.php, in boot(). Setting is your own model, whose value is an array with the keys of config/sluggable-fa.php:</span>
+<span class="hljs-comment">// <bdi dir="rtl">Setting::create([&#x27;name&#x27; =&gt; &#x27;slugs&#x27;, &#x27;value&#x27; =&gt; [&#x27;style&#x27; =&gt; &#x27;finglish&#x27;, &#x27;words&#x27; =&gt; [&#x27;راحت&#x27; =&gt; &#x27;rahat&#x27;]]]);</bdi></span>
+<span class="hljs-keyword">use</span> <span class="hljs-title">App</span>\<span class="hljs-title">Models</span>\<span class="hljs-title">Setting</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Sluggable</span>\<span class="hljs-title">Slug</span>;
 
-<span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">settingsUsing</span>(fn () =&gt; <span class="hljs-title class_">Cache</span>::<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">&#x27;slugs&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>The function runs for each slug that is made or found, and the package never keeps its answer. A change applies at once, without a restart of the server, Octane, or a queue worker. Slugs that are already saved stay as they are. In Go and Rust, the function can&#39;t make slugs itself.</p>
+<span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">settingsUsing</span>(fn () =&gt; <span class="hljs-title class_">Setting</span>::<span class="hljs-title function_ invoke__">firstWhere</span>(<span class="hljs-string">&#x27;name&#x27;</span>, <span class="hljs-string">&#x27;slugs&#x27;</span>)?-&gt;value);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>The package asks the function again and again, so a change applies without a restart of the server, Octane, or a queue worker:</p>
+<ul>
+<li><strong>PHP:</strong> once in each request and each queue job, when a slug first needs the settings. The function can read the database, which costs one query. A change applies to the next request or job. A command of yours that never ends calls <code dir="ltr">app()-&gt;forgetScopedInstances()</code> in its loop.</li>
+<li><strong>Go and Rust:</strong> for each slug that is made or found, so a change applies at once. The function reads what the application keeps in memory, as above, and can&#39;t make slugs itself.</li>
+</ul>
+<p>Slugs that are already saved stay as they are.</p>
 <p>A setting that is missing, <code dir="ltr">null</code>, an empty text, or a length of 0 comes from the fallback. An empty list of words is used as it is.</p>
 <h2 id="wrong"><a href="#wrong">A wrong setting</a></h2>
 <p>The application doesn&#39;t start with a setting that can&#39;t be used, and the error names it: a style other than <code dir="ltr">persian</code> and <code dir="ltr">finglish</code>, a separator other than <code dir="ltr">-</code> and <code dir="ltr">_</code>, or a length under 10. When <a href="#panel">your function</a> returns such a setting, the error goes to the log, and the fallback replaces the whole answer.</p>
