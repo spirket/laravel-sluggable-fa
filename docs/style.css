@@ -451,3 +451,40 @@ pre[data-file]::before { content: attr(data-file); display: block; position: sti
 .steps > span { flex: 1; }
 @media (max-width: 34rem) { .steps { flex-direction: column; } .steps .next { text-align: start; } }
 @media (prefers-reduced-motion: reduce) { .jump summary::after, .steps a { transition: none; } }
+
+/* Finish: what a review of every page asked for, on a phone and on a desktop. */
+/* A name in code goes to the next line whole. It breaks only where a whole line is too short for it. */
+.text :not(pre) > code, .text td code, .text td:last-child code { overflow-wrap: break-word; }
+.text h2 { margin-block-start: 4rem; font-size: 1.5rem; font-weight: 650; }
+th { color: var(--text); font-size: .875rem; font-weight: 500; }
+/* The bands of the first page melt into the page, with no hard edge. */
+.does:not(.works), .index { background: linear-gradient(to bottom, transparent, var(--panel) 8rem, var(--panel) calc(100% - 8rem), transparent); }
+.day, .does, .index { border-block-start: 0; }
+@media (min-width: 64rem) {
+  .does:not(.works) ul:has(> li:nth-child(4):last-child), .does:not(.works) ul:has(> li:nth-child(8):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .index > div:has(> div:nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+}
+.works li strong, .works li code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tries li { align-items: center; }
+.outcome { align-content: center; }
+@media (max-width: 40rem) {
+  .text td code, .text td:last-child code { overflow-wrap: break-word; }
+  /* A table of two or three columns is a list: the name, then what belongs to it. A wider one scrolls sideways and keeps its words whole. */
+  .table:has(th:nth-child(2):last-child, th:nth-child(3):last-child) thead { display: none; }
+  .table:has(th:nth-child(2):last-child, th:nth-child(3):last-child) :is(table, tbody, tr, td, tbody th) { display: block; }
+  .table:has(th:nth-child(2):last-child, th:nth-child(3):last-child) tr { padding-block: .85rem; border-block-end: 1px solid var(--line); }
+  .table:has(th:nth-child(2):last-child, th:nth-child(3):last-child) :is(td, tbody th) { padding: 0; border: 0; }
+  .table:has(th:nth-child(2):last-child, th:nth-child(3):last-child) :is(td, tbody th):first-child { margin-block-end: .3rem; color: var(--ink); font-weight: 650; }
+  .table:has(th:nth-child(2):last-child, th:nth-child(3):last-child) td:nth-child(2) { color: var(--quiet); }
+  :not(.ticks) > .table:has(th:nth-child(4)):not(:has(th:nth-child(4):last-child:empty)) > table { min-inline-size: 40rem; }
+  :not(.ticks) > .table:has(th:nth-child(4)):not(:has(th:nth-child(4):last-child:empty)) td code { white-space: nowrap; }
+  /* What a service has is a mark. What it hasn't is left out, so a row reads at a glance. */
+  .ticks td.no { display: none; }
+  /* The copy button has a line of its own, so it never covers code. */
+  .code:not(.prompt) pre:not([data-file]) { padding-block-start: 2.9rem; }
+  .works li .letter { inline-size: 2.25rem; block-size: 2.25rem; }
+}
+@media (max-width: 30rem) {
+  .index > div { grid-template-columns: 1fr; }
+  .code pre { font-size: .8125rem; }
+}
