@@ -1,8 +1,10 @@
-## Install {#install}
+## Installation {#install}
 
-> Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP.
+> Add the package to an application in Laravel for PHP, Laravel Go, or Laravel Rust.
 
-### Get the package {#get}
+### Installing the package {#get}
+
+Install the package in your application:
 
 ```sh go
 go get github.com/spirket/laravel-sluggable-fa
@@ -16,9 +18,9 @@ cargo add laravel-sluggable-fa
 composer require spirket/laravel-sluggable-fa
 ```
 
-### Register it {#register}
+### Registering the package {#register}
 
-An application lists its packages in one file: `bootstrap/app.go` in Laravel Go, and `src/app.rs` in Laravel Rust. Laravel for PHP finds the package by itself.
+In Go and Rust, add the package to the list of your application, in `bootstrap/app.go` or `src/app.rs`. In PHP, Laravel discovers the package, and nothing else is needed:
 
 ```go
 // bootstrap/app.go
@@ -57,24 +59,24 @@ pub fn configure() -> ApplicationBuilder {
 // Negahi\Sluggable\SluggableServiceProvider, from its composer.json.
 ```
 
-The settings of the next pages go into the same file in Go and Rust, and into `config/sluggable-fa.php` in PHP.
+The package works without any [configuration](../settings/).
 
-### What it works with {#works-with}
+### Requirements {#works-with}
 
-| | |
+| | Supported versions |
 | --- | --- |
 | **Laravel for PHP** | 10 to 13, with PHP 8.1 or newer |
 | **Laravel Go** | 0.5 |
-| **Laravel Rust** | 0.5 and 0.6 |
+| **Laravel Rust** | 0.5 to 0.7 |
 | **Databases** | SQLite, PostgreSQL, and MySQL |
 
 ## Models {#models}
 
-> A model makes its own slug when it is saved, and keeps it unique.
+> Give a model a unique slug that is made from its title when the model is saved.
 
-### Give a model a slug {#slug}
+### Adding a slug to a model {#slug}
 
-Give the slug's column a unique index. Two requests that save the same title at the same moment can pick the same slug, and only the index stops the second one.
+Tell the model which column the slug is made from. The package then makes the slug when you create the model:
 
 ```go
 // models/post.go
@@ -141,9 +143,9 @@ class Post extends Model
 }
 ```
 
-### The table {#table}
+### Preparing the table {#table}
 
-The slug is a text column with a unique index.
+The slug is a text column with a unique index:
 
 ```go
 schema.Create(ctx, "posts", func(table *schema.Blueprint) {
@@ -171,7 +173,10 @@ Schema::create('posts', function (Blueprint $table) {
 });
 ```
 
-With a scope, the index has the scope's column too:
+> [!WARNING]
+> Always add the unique index. Two requests that save the same title at the same moment can get the same slug, and only the index stops the second one.
+
+If you use a [scope](#options), include its column in the index:
 
 ```go
 table.Unique("shop_id", "slug")
@@ -185,18 +190,18 @@ table.unique(["shop_id", "slug"]);
 $table->unique(['shop_id', 'slug']);
 ```
 
-The column can also be one that takes `NULL`: a `*string` in Go, an `Option<String>` in Rust, and a nullable column in PHP.
+The column may be nullable. Its type is then `*string` in Go and `Option<String>` in Rust.
 
-### What is saved {#saved}
+### Saving a slug {#saved}
 
-- A second row with the same title gets `-2`, then `-3`, and so on.
-- A slug that you set yourself is cleaned and made unique too. An empty one is made from the title.
-- A title without any letter or digit isn't saved: the error is a 422 response.
-- A link stays the same when the title changes, unless `OnUpdate` is on.
+- A second row with the same title gets `-2` at the end of its slug, the next one gets `-3`, and so on.
+- If you set the slug yourself, the package cleans it and makes it unique. If you leave it empty, the package makes it from the title.
+- If the title has no letter or digit, the row isn't saved, and the error is a 422 response.
+- When the title changes, the slug stays the same, unless you use `OnUpdate`.
 
-### A slug of your own {#own}
+### Setting your own slug {#own}
 
-Give the slug a value when you want to choose it. The package cleans it as it does a title, and keeps it unique.
+To choose the slug yourself, give it a value. The package cleans it in the same way as a title, and keeps it unique:
 
 | You write | Saved slug |
 | --- | --- |
@@ -205,11 +210,11 @@ Give the slug a value when you want to choose it. The package cleans it as it do
 | An empty slug, with the title <span dir="rtl">قیمت طلا</span> | `قیمت-طلا` |
 | A title without a letter or a digit, such as <span dir="rtl">؟!</span> |  |
 
-The last one isn't saved, and the error is a 422 response. In PHP it is a validation error on the `title` field, so a form shows it beside the title.
+The last row isn't saved, and the error is a 422 response. In PHP, it is a validation error on the `title` field, so a form shows it beside the title.
 
-### Rows that are already there {#existing}
+### Adding slugs to existing rows {#existing}
 
-A row that was saved before the package has no slug. Add the column so that it takes `NULL`, then write an empty text to each row, and the package makes a slug from its columns. Write an empty text and not `NULL`: a write that changes nothing doesn't reach the package. The same call makes a new slug for a row whose title changed.
+Rows that you saved before you installed the package have no slug. First add a nullable column. Then set the slug of each row to an empty string, and the package makes a slug from its columns:
 
 ```go
 model.Update(ctx, &post, db.Values{"slug": ""})
@@ -223,23 +228,27 @@ update!(post { slug: String::new() }).await?;
 $post->update(['slug' => '']);
 ```
 
-In Rust, a column that takes `NULL` is an `Option<String>`, and the empty text is `Some(String::new())`.
+- Use an empty string and not `NULL`. If the column is already `NULL`, writing `NULL` changes nothing, and the package isn't called.
+- The same call makes a new slug for a row whose title changed.
+- In Rust, a nullable column is an `Option<String>`, and the empty string is `Some(String::new())`.
 
-### Options {#options}
+### Available options {#options}
 
-| Go | Rust | PHP | |
+Set these options in the slug options of the model:
+
+| Go | Rust | PHP | Description |
 | --- | --- | --- | --- |
 | `From` | `from` | `from` | The columns that the slug is made of, in order |
-| `To` | `new` | `to` | The slug's column. It is `slug` unless set, and Rust always names it |
-| `Scope` | `scope` | `scope` | Slugs are unique among the rows with the same value in this column, such as `shop_id` |
-| `OnUpdate` | `on_update` | `onUpdate` | Makes a new slug when the columns change. The old link then stops working |
+| `To` | `new` | `to` | The column of the slug. The default is `slug`, and in Rust you always name it |
+| `Scope` | `scope` | `scope` | Slugs are unique among the rows that have the same value in this column, such as `shop_id` |
+| `OnUpdate` | `on_update` | `onUpdate` | Makes a new slug when the columns change. The old link stops working |
 | `Style` | `style` | `style` | Persian or Finglish, for this model |
 | `Separator` | `separator` | `separator` | `-` or `_`, for this model |
-| `MaxLength` | `max_length` | `maxLength` | The most characters, for this model |
+| `MaxLength` | `max_length` | `maxLength` | The largest number of characters, for this model |
 
-### Several columns {#columns}
+### Using several columns {#columns}
 
-Name the columns in order. Their texts are joined with a space, and the slug is made of the whole.
+Name the columns in order. The package joins their texts with a space and makes the slug from the result:
 
 ```go
 func (Product) SlugOptions() slug.Options {
@@ -259,9 +268,9 @@ return new SlugOptions(from: ['name', 'brand']);
 | --- | --- |
 | `name`: <span dir="rtl">گوشی گلکسی</span>, `brand`: <span dir="rtl">سامسونگ</span> | `گوشی-گلکسی-سامسونگ` |
 
-### A slug that is taken {#taken}
+### Duplicate slugs {#taken}
 
-The slug gets a number: `-2`, then `-3`, and so on. The database finds the highest number in one query, and the unique index stops two requests that arrive together.
+If another row already has the slug, the package adds a number to the end: `-2`, then `-3`, and so on. It finds the highest number with one query:
 
 | Saved | Slug |
 | --- | --- |
@@ -269,9 +278,9 @@ The slug gets a number: `-2`, then `-3`, and so on. The database finds the highe
 | Second row with the same title | `قیمت-طلا-2` |
 | Third row | `قیمت-طلا-3` |
 
-### An example of each option {#examples}
+### Examples of the options {#examples}
 
-Each example changes one option of the `Post` model above. The results are from the package.
+Each example changes one option of the `Post` model above.
 
 **`To`.** The slug is saved in the `link` column.
 
@@ -287,7 +296,7 @@ SlugOptions::new(Self::link).from(Self::title)
 new SlugOptions(from: 'title', to: 'link')
 ```
 
-**`Scope`.** Each shop has its own slugs, so two shops can have the same one.
+**`Scope`.** Each shop has its own slugs, so two shops can have the same slug.
 
 ```go
 slug.Options{From: []string{"name"}, Scope: []string{"shop_id"}}
@@ -307,7 +316,7 @@ new SlugOptions(from: 'name', scope: 'shop_id')
 | Shop 1, the same name again | `گوشی-گلکسی-2` |
 | Shop 2, the same name | `گوشی-گلکسی` |
 
-**`OnUpdate`.** The slug follows the title. The old link stops working, so keep a redirect if the page is public.
+**`OnUpdate`.** The slug follows the title. The old link stops working, so add a redirect if the page is public.
 
 ```go
 slug.Options{From: []string{"title"}, OnUpdate: true}
@@ -326,7 +335,7 @@ new SlugOptions(from: 'title', onUpdate: true)
 | Title changes from <span dir="rtl">قیمت طلا</span> to <span dir="rtl">قیمت سکه</span> | `قیمت-سکه` |
 | The same change without the option | `قیمت-طلا` |
 
-**`Style`.** This model's slugs are in Finglish, whatever the settings say.
+**`Style`.** The slugs of this model are in Finglish, whatever the configuration is.
 
 ```go
 slug.Options{From: []string{"title"}, Style: slug.Latin}
@@ -344,7 +353,7 @@ new SlugOptions(from: 'title', style: Style::Finglish)
 | --- | --- |
 | <span dir="rtl">قیمت طلا</span> | `gheymat-tala` |
 
-**`Separator`.** With `_`, the number of a taken slug follows `_` too.
+**`Separator`.** With `_`, the number of a duplicate slug also comes after `_`.
 
 ```go
 slug.Options{From: []string{"title"}, Separator: "_"}
@@ -363,7 +372,7 @@ new SlugOptions(from: 'title', separator: '_')
 | <span dir="rtl">قیمت طلا</span> | `قیمت_طلا` |
 | The same title again | `قیمت_طلا_2` |
 
-**`MaxLength`.** A slug is cut after a whole word, and the number of a taken slug fits inside the limit. The smallest limit is 10.
+**`MaxLength`.** The package cuts the slug after a whole word, and the number of a duplicate slug fits inside the limit. The smallest limit is 10.
 
 ```go
 slug.Options{From: []string{"title"}, MaxLength: 20}
@@ -382,13 +391,13 @@ new SlugOptions(from: 'title', maxLength: 20)
 | <span dir="rtl">آموزش برنامه‌نویسی لاراول برای مبتدیان</span>, at most 20 | `آموزش-برنامه-نویسی` |
 | The same title again | `آموزش-برنامه-نویسی-2` |
 
-## Find a model {#find}
+## Finding a model {#find}
 
-> A link that someone typed with an Arabic keyboard finds its page too.
+> Find the page of a link, even if someone typed the link with an Arabic keyboard.
 
-### By its slug {#by-slug}
+### Finding by slug {#by-slug}
 
-The text is cleaned in the same way as a title, so <span dir="rtl">كتاب-هاي-تاريخي</span> finds the row whose slug is <span dir="rtl">کتاب-های-تاریخی</span>.
+The package cleans the text in the same way as a title. For example, <span dir="rtl">كتاب-هاي-تاريخي</span> finds the row whose slug is <span dir="rtl">کتاب-های-تاریخی</span>:
 
 ```go
 post, err := slug.Find[Post](ctx, text)
@@ -402,9 +411,9 @@ let post = Post::slugs().find(&text).await?;
 $post = Post::findBySlug($text);
 ```
 
-### With a scope {#scope}
+### Finding in a scope {#scope}
 
-With a scope, limit the rows as well, or a slug of another shop can be found:
+If you use a scope, limit the query to it. Otherwise, you can get a row of another shop:
 
 ```go
 post, err := slug.Find[Post](ctx, text, func(query *model.Builder[Post]) *model.Builder[Post] {
@@ -423,19 +432,21 @@ $product = Product::findBySlug($text, Product::where('shop_id', $shop->id));
 
 ### When nothing is found {#none}
 
-A text without any letter or digit finds nothing, and neither does a slug that no row has.
+If no row has the slug, or if the text has no letter or digit, you get this result:
 
-|  | Nothing found |
+| Language | Result |
 | --- | --- |
-| **Go** | an error that is a `*db.NotFoundError`, as `model.Find` returns |
+| **Go** | An error of type `*db.NotFoundError`, as from `model.Find` |
 | **Rust** | `None` |
 | **PHP** | `null` |
 
-## Text without a model {#text}
+## Slugs without a model {#text}
 
-> Make a slug from any text, in the style of the settings or in Finglish.
+> Make a slug from any text, in the style of your configuration or in Finglish.
 
-### One call {#call}
+### Making a slug {#call}
+
+One function makes a slug in the style of your [configuration](../settings/), and another one makes it in Finglish:
 
 ```go
 slug.Make("كتاب‌هاي تاريخي ۱۴۰۵")    // کتاب-های-تاریخی-1405
@@ -452,7 +463,9 @@ Slug::make('كتاب‌هاي تاريخي ۱۴۰۵');    // کتاب-های-ت�
 Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 ```
 
-### What a slug looks like {#examples}
+### Examples {#examples}
+
+These slugs are from the package:
 
 | Title | Persian style | Finglish style |
 | --- | --- | --- |
@@ -462,9 +475,9 @@ Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 
 Arabic <span dir="rtl">ي</span> and <span dir="rtl">ك</span>, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug.
 
-### More titles {#more}
+### More examples {#more}
 
-These are from the tests that Go, Rust, and PHP share.
+These titles are from the tests that Go, Rust, and PHP share:
 
 | Title | Persian style | Finglish style |
 | --- | --- | --- |
@@ -477,23 +490,25 @@ These are from the tests that Go, Rust, and PHP share.
 
 ### Long titles {#length}
 
-A slug has at most 200 characters unless the settings say otherwise. It is cut after a whole word, and never in the middle of one when a shorter cut is possible.
+A slug has at most 200 characters, unless you change [`SLUG_MAX_LENGTH`](../settings/#environment). The package cuts a longer slug after a whole word. It cuts in the middle of a word only if the first word is longer than the limit.
 
-## Settings {#settings}
+## Configuration {#settings}
 
-> Choose the style, the separator, and the length for the whole application.
+> Choose the style, the separator, and the length of slugs for the whole application.
 
-### Environment {#environment}
+### Environment variables {#environment}
 
-| Variable | Unless set | |
+The package works without any configuration. To change a default, set its variable in `.env`:
+
+| Variable | Default | Description |
 | --- | --- | --- |
-| `SLUG_STYLE` | `persian` | `persian` or `finglish` |
-| `SLUG_SEPARATOR` | `-` | `-` or `_` |
-| `SLUG_MAX_LENGTH` | `200` | The most characters, with the number |
+| `SLUG_STYLE` | `persian` | The style of the slug: `persian` or `finglish` |
+| `SLUG_SEPARATOR` | `-` | The separator between words: `-` or `_` |
+| `SLUG_MAX_LENGTH` | `200` | The largest number of characters, including the number at the end |
 
-### In code {#code}
+### Configuration in code {#code}
 
-Two more are set in code: Persian digits, and your own Finglish words. In PHP, this command makes the file: `php artisan vendor:publish --tag=sluggable-fa-config`.
+Two settings are only in code: Persian digits, and your own Finglish words. In PHP, first publish the configuration file with `php artisan vendor:publish --tag=sluggable-fa-config`:
 
 ```go
 // bootstrap/app.go
@@ -535,9 +550,9 @@ return [
 
 A Finglish slug always has Latin digits.
 
-### From a panel {#panel}
+### Settings from your database {#panel}
 
-When an admin changes the settings in a panel, give the package a function that returns them. It is optional, and the settings above are the fallback:
+To let an admin change the settings in a panel, give the package a function that returns them. The settings above are then the fallback:
 
 ```go
 // What the panel saved. The application fills it when it starts, and after each change.
@@ -576,22 +591,25 @@ use Negahi\Sluggable\Slug;
 Slug::settingsUsing(fn () => Setting::firstWhere('name', 'slugs')?->value);
 ```
 
-The package asks the function again and again, so a change applies without a restart of the server, Octane, or a queue worker:
+A change applies without a restart of the server, Octane, or a queue worker:
 
-- **PHP:** once in each request and each queue job, when a slug first needs the settings. The function can read the database, which costs one query. A change applies to the next request or job. A command of yours that never ends calls `app()->forgetScopedInstances()` in its loop.
-- **Go and Rust:** for each slug that is made or found, so a change applies at once. The function reads what the application keeps in memory, as above, and can't make slugs itself.
+- **PHP:** the package calls the function once in each request and each queue job, when a slug first needs the settings. The function may read the database, which costs one query. A change applies to the next request or job. In a command that never ends, call `app()->forgetScopedInstances()` in the loop.
+- **Go and Rust:** the package calls the function for each slug that it makes or finds, so a change applies at once. The function must read the settings from memory, as in the example, and must not make slugs.
 
-Slugs that are already saved stay as they are.
+A setting that is missing, `null`, an empty string, or a length of 0 comes from the fallback. An empty list of words is a value.
 
-A setting that is missing, `null`, an empty text, or a length of 0 comes from the fallback. An empty list of words is used as it is.
+> [!NOTE]
+> A change of the settings doesn't change the slugs that are already saved.
 
-### A wrong setting {#wrong}
+### Invalid settings {#wrong}
 
-The application doesn't start with a setting that can't be used, and the error names it: a style other than `persian` and `finglish`, a separator other than `-` and `_`, or a length under 10. When [your function](#panel) returns such a setting, the error goes to the log, and the fallback replaces the whole answer.
+If a setting is invalid, the application doesn't start, and the error has the name of the setting. A setting is invalid if the style isn't `persian` or `finglish`, the separator isn't `-` or `_`, or the length is less than 10.
 
-### Outside a Laravel application {#outside}
+If [your function](#panel) returns an invalid setting, the error goes to the log, and the package uses the fallback for all the settings.
 
-A command line program or a script that doesn't install the package can set the same settings once, when it starts:
+### Use outside a Laravel application {#outside}
+
+In Go and Rust, a program that isn't a Laravel application may set the same settings once, when it starts:
 
 ```go
 err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: 80})
@@ -605,15 +623,15 @@ configure(SluggableConfig { style: "finglish".into(), max_length: 80, ..Default:
 
 ## Finglish {#finglish}
 
-> Finglish slugs are short in messages. Only the words in the list are sure to be right.
+> Write Persian slugs with Latin letters, and add the correct spelling of your own words.
 
-### How sure it is {#sure}
+### Accuracy {#sure}
 
-Persian doesn't write its short vowels, so no program can spell every word correctly. Words in [words.json](https://github.com/spirket/laravel-sluggable-fa/blob/main/words.json), about 250 common ones, are right. The others are a guess: <span dir="rtl">راحت</span> becomes `raht`.
+Persian text doesn't have the short vowels, so no program can spell every word correctly. The package has a list of about 250 common words in [words.json](https://github.com/spirket/laravel-sluggable-fa/blob/main/words.json), and spells these correctly. The spelling of any other word is a guess. For example, <span dir="rtl">راحت</span> becomes `raht`.
 
-### Your own words {#words}
+### Adding your own words {#words}
 
-Add the names that matter to you, such as brands. A key can have several words, and an Arabic keyboard's letters in a key are the same as the Persian ones.
+Add the words that are important to you, such as the names of brands. A key may have several words, and you may type it with a Persian or an Arabic keyboard:
 
 ```go
 // bootstrap/app.go
@@ -648,25 +666,38 @@ return [
 | --- | --- | --- |
 | <span dir="rtl">خرید راحت از دیجی‌کالا</span> | `kharid-raht-az-diji-kala` | `kharid-rahat-az-digikala` |
 
-A new word changes only the slugs that are made after it. A word or a spelling without any letter or digit is an error when the application starts.
+A new word affects only the slugs that you make after you add it. If a word or its spelling has no letter or digit, the application doesn't start.
 
-## Good to know {#limits}
+## Limitations {#limits}
 
-> The limits of the package, and the choices behind them.
+> The limits of Persian slugs, and how the package handles special letters and deleted rows.
 
 ### Persian links in other apps {#links}
 
-Browsers show Persian links with their letters, but some apps copy them as `%D8%B7...`, which is about six characters for each letter. Choose Finglish when links must stay short in messages.
+Browsers show Persian links with their letters, but some apps copy them as `%D8%B7...`, with about six characters for each letter. If your links must stay short in messages, use Finglish.
 
-### Letters {#letters}
+### Special letters {#letters}
 
-- <span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> stay.
-- Letters of other alphabets stay in the Persian style. In Finglish they follow Laravel's own conversion, which can differ a little between the three languages.
+- <span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both forms. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> don't change.
+- In the Persian style, the letters of other alphabets don't change. In Finglish, Laravel's own function converts them, and its result can differ a little between the three languages.
 
 ### Deleted rows {#deleted}
 
-In PHP, deleted rows of a model with `SoftDeletes` keep their slugs.
+In PHP, if a model has `SoftDeletes`, its deleted rows keep their slugs. A new row with the same title gets a number.
 
-### The same in three languages {#same}
+### Same results in three languages {#same}
 
-Go, Rust, and PHP make the same slugs, and they are tested on the same titles. The database decides whether two slugs are equal, never the code, because collations differ.
+Go, Rust, and PHP make the same slugs, and their tests use the same titles. The database decides whether two slugs are equal, because collations differ.
+
+## Upgrading {#upgrade}
+
+> The changes that your application needs for each new version.
+
+The [changelog](https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md) has every change. No version until now needs a change in your code.
+
+### Upgrading to 0.2.1 {#to-two-one}
+
+New slugs can be different in two cases. Slugs that are already saved don't change.
+
+- **Rust:** the marks of scripts such as Hindi and Thai no longer split a word, as in Go and PHP.
+- **PHP:** a hamza or a madda after a stretched line or a vowel mark makes <span dir="rtl">ئ</span> or <span dir="rtl">آ</span>, as in Go and Rust.

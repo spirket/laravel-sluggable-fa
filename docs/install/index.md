@@ -1,8 +1,10 @@
 # Install Laravel Sluggable FA in PHP, Go, or Rust
 
-Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP.
+Add the package to an application in Laravel for PHP, Laravel Go, or Laravel Rust.
 
-## Get the package
+## Installing the package
+
+Install the package in your application:
 
 ```sh
 go get github.com/spirket/laravel-sluggable-fa
@@ -16,9 +18,9 @@ cargo add laravel-sluggable-fa
 composer require spirket/laravel-sluggable-fa
 ```
 
-## Register it
+## Registering the package
 
-An application lists its packages in one file: `bootstrap/app.go` in Laravel Go, and `src/app.rs` in Laravel Rust. Laravel for PHP finds the package by itself.
+In Go and Rust, add the package to the list of your application, in `bootstrap/app.go` or `src/app.rs`. In PHP, Laravel discovers the package, and nothing else is needed:
 
 ```go
 // bootstrap/app.go
@@ -57,14 +59,14 @@ pub fn configure() -> ApplicationBuilder {
 // Negahi\Sluggable\SluggableServiceProvider, from its composer.json.
 ```
 
-The settings of the next pages go into the same file in Go and Rust, and into `config/sluggable-fa.php` in PHP.
+The package works without any [configuration](../settings/).
 
-## What it works with
+## Requirements
 
-| | |
+| | Supported versions |
 | --- | --- |
 | **Laravel for PHP** | 10 to 13, with PHP 8.1 or newer |
 | **Laravel Go** | 0.5 |
-| **Laravel Rust** | 0.5 and 0.6 |
+| **Laravel Rust** | 0.5 to 0.7 |
 | **Databases** | SQLite, PostgreSQL, and MySQL |
 

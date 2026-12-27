@@ -1,8 +1,10 @@
 # نصب Laravel Sluggable FA در PHP، Go یا Rust
 
-پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید.
+پکیج را به برنامه‌ای در Laravel برای PHP، Laravel Go یا Laravel Rust اضافه کنید.
 
-## دریافت پکیج
+## نصب پکیج
+
+پکیج را در برنامه‌ی خود نصب کنید:
 
 ```sh
 go get github.com/spirket/laravel-sluggable-fa
@@ -16,9 +18,9 @@ cargo add laravel-sluggable-fa
 composer require spirket/laravel-sluggable-fa
 ```
 
-## معرفی به برنامه
+## ثبت پکیج
 
-هر برنامه پکیج‌هایش را در یک فایل معرفی می‌کند: `bootstrap/app.go` در Laravel Go و `src/app.rs` در Laravel Rust. در PHP، لاراول خودش پکیج را پیدا می‌کند.
+در Go و Rust، پکیج را به فهرست پکیج‌های برنامه در `bootstrap/app.go` یا `src/app.rs` اضافه کنید. در PHP، لاراول خودش پکیج را پیدا می‌کند و کار دیگری لازم نیست:
 
 ```go
 // bootstrap/app.go
@@ -53,18 +55,18 @@ pub fn configure() -> ApplicationBuilder {
 ```
 
 ```php
-// لازم نیست چیزی اضافه کنید. لاراول service provider خود پکیج را از composer.json آن می‌خواند:
+// کاری لازم نیست. لاراول service provider پکیج را از composer.json آن می‌خواند:
 // Negahi\Sluggable\SluggableServiceProvider
 ```
 
-تنظیمات صفحه‌های بعد در Go و Rust در همین فایل نوشته می‌شوند و در PHP در `config/sluggable-fa.php`.
+پکیج بدون هیچ [تنظیمی](../settings/) کار می‌کند.
 
-## سازگاری
+## نسخه‌های پشتیبانی‌شده
 
-| | |
+| | نسخه |
 | --- | --- |
 | **Laravel برای PHP** | نسخه‌های ۱۰ تا ۱۳، با PHP 8.1 یا بالاتر |
 | **Laravel Go** | 0.5 |
-| **Laravel Rust** | 0.5 و 0.6 |
-| **پایگاه داده** | SQLite، PostgreSQL و MySQL |
+| **Laravel Rust** | 0.5 تا 0.7 |
+| **دیتابیس** | SQLite، PostgreSQL و MySQL |
 

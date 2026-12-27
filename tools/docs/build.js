@@ -43,11 +43,12 @@ const languages = {
       models: "Persian slugs for Laravel models",
       find: "Find a model by its Persian slug",
       text: "Make a slug from Persian text",
-      settings: "Settings of Laravel Sluggable FA",
+      settings: "Configure Laravel Sluggable FA",
       finglish: "Finglish slugs from Persian text",
-      limits: "Limits of Persian slugs, and the choices behind them",
+      upgrade: "Upgrade Laravel Sluggable FA",
+      limits: "Limitations of Persian slugs",
     },
-    groups: { "Get started": ["install", "models"], "Use it": ["find", "text"], "Set it up": ["settings", "finglish"], Reference: ["limits"] },
+    groups: { "Get started": ["install", "models"], Usage: ["find", "text"], Configuration: ["settings", "finglish"], Reference: ["limits", "upgrade"] },
     headline: "Persian slugs for Laravel in Rust, Go, and PHP",
     lead: "The same slug for every keyboard, in Persian letters or Finglish.",
     start: "Start with the install",
@@ -62,14 +63,14 @@ const languages = {
     none: "A title needs a letter or a digit.",
     add: "Add it to your app",
     addLead: "One command, then a slug from any text or for every model.",
-    model: "Give a model a slug",
-    does: "What it does",
+    model: "Add a slug to a model",
+    does: "Features",
     features: [
       ["text", "One slug for every keyboard", "Arabic ي and ك, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug."],
-      ["finglish", "Persian letters or Finglish", "A list of about 250 common words that you can add to."],
-      ["models", "Unique slugs", "A second row gets -2, then -3, checked by the database's own rules."],
+      ["finglish", "Persian letters or Finglish", "The package has a list of about 250 common words, and you may add your own."],
+      ["models", "Unique slugs", "A duplicate slug gets -2, then -3. The database decides whether two slugs are equal."],
       ["models", "Links stay the same", "A slug doesn't change when its title does, unless you ask for a new one."],
-      ["find", "Finds what people type", "A link that was typed with an Arabic keyboard finds its page too."],
+      ["find", "Found from any keyboard", "A link that was typed with an Arabic keyboard finds its page too."],
       ["limits", "The same in three languages", "Go, Rust, and PHP are tested on the same titles."],
     ],
     index: "The guide",
@@ -93,6 +94,11 @@ const languages = {
     copied: "Copied",
     markdown: "Copy as Markdown",
     onPage: "On this page",
+    edit: "Edit this page",
+    problem: "Report a problem",
+    changes: "Changelog",
+    note: "Note",
+    warning: "Warning",
     previousPage: "Previous",
     nextPage: "Next",
   },
@@ -110,42 +116,43 @@ const languages = {
       text: "ساخت اسلاگ از متن فارسی",
       settings: "تنظیمات Laravel Sluggable FA",
       finglish: "اسلاگ فینگلیش از متن فارسی",
-      limits: "محدودیت‌های اسلاگ فارسی و دلیل انتخاب‌ها",
+      upgrade: "به‌روزرسانی Laravel Sluggable FA",
+      limits: "محدودیت‌های اسلاگ فارسی",
     },
-    groups: { شروع: ["install", "models"], استفاده: ["find", "text"], تنظیم: ["settings", "finglish"], مرجع: ["limits"] },
+    groups: { شروع: ["install", "models"], استفاده: ["find", "text"], تنظیمات: ["settings", "finglish"], مرجع: ["limits", "upgrade"] },
     headline: "اسلاگ فارسی برای لاراول در Rust، Go و PHP",
     lead: "اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش.",
     start: "شروع با نصب",
-    choose: "زبان خود را انتخاب کنید. همهٔ مثال‌ها با همان زبان نشان داده می‌شوند.",
-    tryIt: "یک عنوان امتحان کنید",
+    choose: "زبان خود را انتخاب کنید. همه‌ی مثال‌ها با همان زبان نشان داده می‌شوند.",
+    tryIt: "یک عنوان را امتحان کنید",
     tryHint: "عنوانی بنویسید یا یکی را انتخاب کنید.",
     arabic: "کیبورد عربی",
     styles: ["با حروف فارسی", "فینگلیش"],
     copySlug: "کپی اسلاگ",
-    guess: "در فهرست کلمه‌ها نیست و حدس زده شده:",
+    guess: "در فهرست کلمه‌ها نیست و حدس زده شده است:",
     own: "املای خودتان را اضافه کنید",
     none: "عنوان باید حرف یا رقم داشته باشد.",
     add: "به برنامه‌تان اضافه کنید",
-    addLead: "یک دستور، بعد اسلاگ از هر متن یا برای هر مدل.",
-    model: "اسلاگ برای مدل",
-    does: "چه کاری می‌کند",
+    addLead: "با یک دستور نصب می‌شود و از هر متن یا برای هر مدل اسلاگ می‌سازد.",
+    model: "افزودن اسلاگ به مدل",
+    does: "امکانات پکیج",
     features: [
-      ["text", "یک اسلاگ برای همه‌ی کیبوردها", "«ي» و «ك» عربی، نیم‌فاصله، اِعراب و رقم فارسی یا عربی اسلاگ را عوض نمی‌کنند."],
-      ["finglish", "حروف فارسی یا فینگلیش", "فهرستی از حدود ۲۵۰ کلمه‌ی پرکاربرد دارد و می‌توانید به آن اضافه کنید."],
-      ["models", "اسلاگ یکتا", "ردیف دوم ‎-2‎ می‌گیرد و بعدی ‎-3‎، با قواعد خود پایگاه داده."],
-      ["models", "لینک ثابت", "با تغییر عنوان، اسلاگ عوض نمی‌شود، مگر خودتان بخواهید."],
-      ["find", "هر چه تایپ شود پیدا می‌شود", "لینکی که با کیبورد عربی تایپ شده باشد هم صفحه‌اش را پیدا می‌کند."],
-      ["limits", "یکسان در هر سه زبان", "Go، Rust و PHP با عنوان‌های یکسان تست می‌شوند."],
+      ["text", "یک اسلاگ برای همه‌ی کیبوردها", "«ي» و «ك» عربی، نیم‌فاصله، اِعراب و رقم فارسی یا عربی اسلاگ را تغییر نمی‌دهند."],
+      ["finglish", "حروف فارسی یا فینگلیش", "پکیج فهرستی از حدود ۲۵۰ کلمه‌ی پرکاربرد دارد و می‌توانید کلمه‌های خودتان را اضافه کنید."],
+      ["models", "اسلاگ یکتا", "اسلاگ تکراری ‎-2‎ و بعدی ‎-3‎ می‌گیرد. برابر بودن را خود دیتابیس تعیین می‌کند."],
+      ["models", "لینک ثابت", "با تغییر عنوان، اسلاگ تغییر نمی‌کند، مگر اینکه خودتان بخواهید."],
+      ["find", "پیدا کردن با هر کیبورد", "لینکی که با کیبورد عربی نوشته شده باشد هم صفحه‌ی خود را پیدا می‌کند."],
+      ["limits", "یکسان در هر سه زبان", "تست‌های Go، Rust و PHP از عنوان‌های یکسان استفاده می‌کنند."],
     ],
     index: "راهنما",
     guide: "راهنما",
     source: "گیت‌هاب",
     menuOfPackages: "پکیج‌ها",
-    packages: "همهٔ پکیج‌ها",
+    packages: "همه‌ی پکیج‌ها",
     family: "از پکیج‌های اسپرکت",
     brand: "اسپرکت",
     spirket: "https://spirket.github.io/fa/",
-    made: "ساختهٔ",
+    made: "ساخته‌ی",
     author: "مرتضی نگهی",
     skip: "رفتن به محتوا",
     search: "جست‌وجو",
@@ -156,8 +163,13 @@ const languages = {
     menu: "فهرست",
     copy: "کپی",
     copied: "کپی شد",
-    markdown: "کپی به‌صورت Markdown",
+    markdown: "کپی به صورت Markdown",
     onPage: "در این صفحه",
+    edit: "ویرایش این صفحه",
+    problem: "گزارش مشکل",
+    changes: "تغییرات نسخه‌ها",
+    note: "نکته",
+    warning: "هشدار",
     previousPage: "قبلی",
     nextPage: "بعدی",
   },
@@ -228,6 +240,10 @@ function named(code) {
   return file ? [` data-file="${file}"`, rest] : ["", code];
 }
 
+// head is the bar above a block of code, with a tab for each language that the block has.
+const head = (ids, text) =>
+  `<div class="head" role="group" aria-label="${text.language}">${ids.map((id) => `<button type="button" data-code="${id}">${codes[id]}</button>`).join("")}</div>`;
+
 function figure(members, text) {
   if (members.length === 1) {
     const [{ language, code }] = members;
@@ -240,7 +256,7 @@ function figure(members, text) {
     return `<pre class="${id}" tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>`;
   });
 
-  return `<figure class="code" dir="ltr">${panels.join("")}${copyButton(text)}</figure>`;
+  return `<figure class="code" dir="ltr">${head(Object.keys(codes).filter((id) => members.some((member) => member.tab === id)), text)}${panels.join("")}${copyButton(text)}</figure>`;
 }
 
 // pagesOf splits a guide at its "##" headings.
@@ -261,6 +277,11 @@ function article(page, text) {
   const { body: source, found } = blocks(page.body);
   const body = marked
     .parse(source)
+    // "> [!NOTE]" and "> [!WARNING]", as GitHub writes them.
+    .replace(/<blockquote>\s*<p>\[!(NOTE|WARNING|CAUTION)\]\s*([^]*?)<\/blockquote>/g, (_, mark, rest) => {
+      const kind = mark === "NOTE" ? "note" : "warning";
+      return `<div class="callout ${kind}" role="note"><strong>${text[kind]}</strong><p>${rest}</div>`;
+    })
     .replace(/<h3>(.*?) \{#([a-z-]+)\}<\/h3>/g, (_, title, anchor) => {
       contents.push({ title, anchor });
       return `<h2 id="${anchor}"><a href="#${anchor}">${title}</a></h2>`;
@@ -395,7 +416,7 @@ function layout(id, { at = "", title, headline = title, description, kind, main 
         <spirket-packages lang="${id}" current="${name}"><a href="${text.spirket}packages/">${text.menuOfPackages}</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="${text.search}">${icons.search}<span>${text.search}</span></button>
+        <button type="button" class="search" aria-label="${text.search}">${icons.search}<span>${text.search}</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>${text.language}</span>${languageSwitch(text)}</div>
         <button type="button" class="theme" aria-label="${text.theme}">${icons.theme}</button>
         ${other}
@@ -526,6 +547,7 @@ function docsPage(id, pages, index) {
       <div class="text">
 ${body}
       </div>
+      <p class="help"><a href="${repository}/edit/main/${`tools/docs/${id}.md`}">${text.edit}</a><a href="${repository}/issues/new?title=${encodeURIComponent(`Docs: ${page.id}`)}">${text.problem}</a><a href="${repository}/blob/main/CHANGELOG.md">${text.changes}</a></p>
       <nav class="steps" aria-label="${text.previousPage} / ${text.nextPage}">${step(pages[index - 1], text.previousPage, "previous")}${step(pages[index + 1], text.nextPage, "next")}</nav>
       ${footer(id)}
     </main>
@@ -605,7 +627,7 @@ fs.writeFileSync(
   <main>
     <h1>No page has this slug</h1>
     <p><a class="button" href="${site}">Go to the first page${icons.forward}</a></p>
-    <p lang="fa" dir="rtl"><a href="${languages.fa.url}">این صفحه وجود ندارد. رفتن به صفحهٔ اول</a></p>
+    <p lang="fa" dir="rtl"><a href="${languages.fa.url}">این صفحه وجود ندارد. رفتن به صفحه‌ی اول</a></p>
   </main>
 </body>
 </html>

@@ -49,6 +49,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-sluggable-fa/limits/"/>
   </url>
   <url>
+    <loc>https://spirket.github.io/laravel-sluggable-fa/upgrade/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-sluggable-fa/upgrade/"/>
+  </url>
+  <url>
     <loc>https://spirket.github.io/laravel-sluggable-fa/fa/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-sluggable-fa/fa/"/>
@@ -95,5 +101,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/limits/"/>
     <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-sluggable-fa/fa/limits/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-sluggable-fa/limits/"/>
+  </url>
+  <url>
+    <loc>https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://spirket.github.io/laravel-sluggable-fa/upgrade/"/>
   </url>
 </urlset>

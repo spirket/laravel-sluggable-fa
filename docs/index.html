@@ -23,11 +23,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://spirket.github.io/laravel-sluggable-fa/#site","name":"laravel-sluggable-fa","alternateName":"Laravel Sluggable FA: Persian slugs for PHP, Golang, and Rust","url":"https://spirket.github.io/laravel-sluggable-fa/","inLanguage":"en"},{"@type":"SoftwareSourceCode","@id":"https://spirket.github.io/laravel-sluggable-fa/#package","name":"laravel-sluggable-fa","alternateName":["Laravel Sluggable FA","Laravel Persian slug","اسلاگ فارسی لاراول"],"description":"URL slugs from Persian (Farsi) text for Laravel PHP, Laravel Go (Golang), and Laravel Rust. The same slug for every keyboard, in Persian letters or Finglish, unique for each model.","url":"https://spirket.github.io/laravel-sluggable-fa/","codeRepository":"https://github.com/spirket/laravel-sluggable-fa","programmingLanguage":["Rust","Go","PHP"],"license":"https://opensource.org/license/mit","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"}}]}</script>
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ad2964de">
+  <link rel="stylesheet" href="style.css?v=2cf50952">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="slug.js?v=ad2964de" defer></script>
-  <script src="site.js?v=ad2964de" defer></script>
+  <script src="slug.js?v=2cf50952" defer></script>
+  <script src="site.js?v=2cf50952" defer></script>
 </head>
 <body class="home" data-home="./">
   <a class="skip" href="#content">Skip to content</a>
@@ -40,7 +40,7 @@
         <spirket-packages lang="en" current="laravel-sluggable-fa"><a href="https://spirket.github.io/packages/">Packages</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span></button>
+        <button type="button" class="search" aria-label="Search"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>Code in</span><div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="Switch between light and dark"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="fa/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a>
@@ -71,36 +71,36 @@
       <div>
         <h2>Add it to your app</h2>
         <p>One command, then a slug from any text or for every model.</p>
-        <p class="more"><a href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a><a href="models/">Give a model a slug<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
+        <p class="more"><a href="install/">Start with the install<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a><a href="models/">Add a slug to a model<svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></p>
       </div>
       <div class="try">
         <p>Choose your language. Every example follows it.</p>
         <div class="switch" role="group" aria-label="Code in" dir="ltr"><button type="button" data-code="rust">Laravel Rust</button><button type="button" data-code="go">Laravel Go</button><button type="button" data-code="php">Laravel PHP</button></div>
         <div class="command" dir="ltr"><code class="go">go get github.com/spirket/laravel-sluggable-fa</code><code class="rust">cargo add laravel-sluggable-fa</code><code class="php">composer require spirket/laravel-sluggable-fa</code><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></div>
-        <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتاب‌هاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
+        <figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code><span class="hljs-title function_ invoke__">slug</span>(<span class="hljs-string"><bdi>&quot;كتاب‌هاي تاريخي ۱۴۰۵&quot;</bdi></span>)       <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
 <span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>)     <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="go" tabindex="0"><code>slug.Make(<span class="hljs-string"><bdi>&quot;كتاب‌هاي تاريخي ۱۴۰۵&quot;</bdi></span>)    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
 slug.Finglish(<span class="hljs-string"><bdi>&quot;قیمت طلا در ۱۴۰۵&quot;</bdi></span>) <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><pre class="php" tabindex="0"><code><span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">make</span>(<span class="hljs-string"><bdi>&#x27;كتاب‌هاي تاريخي ۱۴۰۵&#x27;</bdi></span>);    <span class="hljs-comment">// <bdi dir="rtl">کتاب-های-تاریخی-1405</bdi></span>
 <span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">finglish</span>(<span class="hljs-string"><bdi>&#x27;قیمت طلا در ۱۴۰۵&#x27;</bdi></span>); <span class="hljs-comment">// gheymat-tala-dar-1405</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
       </div>
     </section>
     <section class="does">
-      <h2>What it does</h2>
+      <h2>Features</h2>
       <ul>
         <li><a href="text/"><strong>One slug for every keyboard</strong><span>Arabic ي and ك, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug.</span></a></li>
-        <li><a href="finglish/"><strong>Persian letters or Finglish</strong><span>A list of about 250 common words that you can add to.</span></a></li>
-        <li><a href="models/"><strong>Unique slugs</strong><span>A second row gets -2, then -3, checked by the database's own rules.</span></a></li>
+        <li><a href="finglish/"><strong>Persian letters or Finglish</strong><span>The package has a list of about 250 common words, and you may add your own.</span></a></li>
+        <li><a href="models/"><strong>Unique slugs</strong><span>A duplicate slug gets -2, then -3. The database decides whether two slugs are equal.</span></a></li>
         <li><a href="models/"><strong>Links stay the same</strong><span>A slug doesn't change when its title does, unless you ask for a new one.</span></a></li>
-        <li><a href="find/"><strong>Finds what people type</strong><span>A link that was typed with an Arabic keyboard finds its page too.</span></a></li>
+        <li><a href="find/"><strong>Found from any keyboard</strong><span>A link that was typed with an Arabic keyboard finds its page too.</span></a></li>
         <li><a href="limits/"><strong>The same in three languages</strong><span>Go, Rust, and PHP are tested on the same titles.</span></a></li>
       </ul>
     </section>
     <section class="index" id="guide">
       <h2>The guide</h2>
       <div>
-        <div><h3>Get started</h3><ul><li><a href="install/">Install</a></li><li><a href="models/">Models</a></li></ul></div>
-        <div><h3>Use it</h3><ul><li><a href="find/">Find a model</a></li><li><a href="text/">Text without a model</a></li></ul></div>
-        <div><h3>Set it up</h3><ul><li><a href="settings/">Settings</a></li><li><a href="finglish/">Finglish</a></li></ul></div>
-        <div><h3>Reference</h3><ul><li><a href="limits/">Good to know</a></li></ul></div>
+        <div><h3>Get started</h3><ul><li><a href="install/">Installation</a></li><li><a href="models/">Models</a></li></ul></div>
+        <div><h3>Usage</h3><ul><li><a href="find/">Finding a model</a></li><li><a href="text/">Slugs without a model</a></li></ul></div>
+        <div><h3>Configuration</h3><ul><li><a href="settings/">Configuration</a></li><li><a href="finglish/">Finglish</a></li></ul></div>
+        <div><h3>Reference</h3><ul><li><a href="limits/">Limitations</a></li><li><a href="upgrade/">Upgrading</a></li></ul></div>
       </div>
     </section>
     <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-sluggable-fa">GitHub</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/LICENSE">MIT</a></footer>
