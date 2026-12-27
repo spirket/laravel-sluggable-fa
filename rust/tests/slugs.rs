@@ -32,6 +32,13 @@ fn reference() {
     }
 }
 
+/// The marks of other scripts are parts of their words, as in Go and PHP.
+#[test]
+fn marks_stay_in_their_words() {
+    let _guard = with(|_| ());
+    assert_eq!(slug("हिन्दी और ที่นี่"), "हिन्दी-और-ที่นี่");
+}
+
 #[test]
 fn shared_files_are_copies() {
     for file in ["words.json", "testdata/slugs.json", "LICENSE"] {

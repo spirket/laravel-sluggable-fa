@@ -16,6 +16,9 @@ use Stringable;
  */
 final class Slugger
 {
+    /** The most digits of a number that numberOf() reads. */
+    private const MAX_DIGITS = 9;
+
     private readonly Settings $settings;
 
     public function __construct(private readonly Model $model, private readonly SlugOptions $options)
@@ -101,19 +104,20 @@ final class Slugger
         }
 
         // One query finds the highest number, so that the thousandth row with a title doesn't need
-        // a thousand queries.
+        // a thousand queries. A long slug is shorter before a longer number, so what the slugs start
+        // with leaves room for any number.
         $separator = $this->settings->separator;
+        $room = $this->settings->maxLength - strlen($separator) - self::MAX_DIGITS;
+        $start = mb_strlen($slug, 'UTF-8') > $room ? Slug::shorten($slug, $separator, max($room, 1)) : $slug.$separator;
         $next = 2;
-        foreach ($this->rows()->where($to, 'like', $slug.$separator.'%')->toBase()->pluck($to) as $other) {
+        foreach ($this->rows()->where($to, 'like', $start.'%')->toBase()->pluck($to) as $other) {
             $next = max($next, $this->numberOf((string) $other, $slug) + 1);
         }
-        for (; ; $next++) {
-            $number = $separator.$next;
-            $candidate = Slug::shorten($slug, $separator, $this->settings->maxLength - strlen($number)).$number;
-            if (! $this->rows()->where($to, $candidate)->exists()) {
-                return $candidate;
-            }
+        while ($this->rows()->where($to, $candidate = $this->withNumber($slug, $next))->exists()) {
+            $next++;
         }
+
+        return $candidate;
     }
 
     /**
@@ -135,14 +139,21 @@ final class Slugger
         return $rows;
     }
 
-    /** Returns the number after a text in a slug, or 0. */
+    /** Returns a text with a number after it, cut to leave room for the number. */
+    private function withNumber(string $text, int $number): string
+    {
+        $end = $this->settings->separator.$number;
+
+        return Slug::shorten($text, $this->settings->separator, $this->settings->maxLength - strlen($end)).$end;
+    }
+
+    /** Returns the number with which withNumber() makes a slug of a text, or 0. */
     private function numberOf(string $slug, string $text): int
     {
-        $start = $text.$this->settings->separator;
-        if (! str_starts_with($slug, $start) || preg_match('/^[1-9]\d{0,8}$/D', $number = substr($slug, strlen($start))) !== 1 || $number === '1') {
+        if (preg_match('/[1-9]\d{0,'.(self::MAX_DIGITS - 1).'}$/D', $slug, $number) !== 1 || $number[0] === '1') {
             return 0;
         }
 
-        return (int) $number;
+        return $this->withNumber($text, (int) $number[0]) === $slug ? (int) $number[0] : 0;
     }
 }

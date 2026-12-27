@@ -202,7 +202,7 @@ where
             let values = Values::Changed(model);
             let rules = self.rules()?;
             let slug = self.make(&rules, by_hand, &values)?;
-            if by_hand.is_empty() && (stored == slug || number_of(&stored, &slug, &rules.separator).is_some()) {
+            if by_hand.is_empty() && (stored == slug || rules.number_of(&stored, &slug).is_some()) {
                 *self.to.__get_mut(model) = T::from(stored);
                 return Ok(());
             }
@@ -291,21 +291,27 @@ where
         }
 
         // One query finds the highest number, so that the thousandth row with a title doesn't need
-        // a thousand queries.
+        // a thousand queries. A long slug is shorter before a longer number, so what the slugs start
+        // with leaves room for any number.
         let separator = &rules.separator;
+        let room = rules.max_length.saturating_sub(separator.len() + MAX_DIGITS).max(1);
+        let start = if slug.chars().count() > room {
+            shorten(&slug, separator, room)
+        } else {
+            format!("{slug}{separator}")
+        };
         let numbered: Vec<T> = rows
             .clone()
-            .filter(col(self.to.name()).like(format!("{slug}{separator}%")))
+            .filter(col(self.to.name()).like(format!("{start}%")))
             .pluck(self.to)
             .await?;
         let mut next = numbered
             .iter()
-            .filter_map(|other| number_of(&other.slug_text(), &slug, separator))
+            .filter_map(|other| rules.number_of(&other.slug_text(), &slug))
             .max()
             .map_or(2, |number| number + 1);
         loop {
-            let number = format!("{separator}{next}");
-            let candidate = shorten(&slug, separator, rules.max_length - number.len()) + &number;
+            let candidate = rules.with_number(&slug, next);
             if !taken(&candidate).await? {
                 return Ok(candidate);
             }
@@ -313,6 +319,9 @@ where
         }
     }
 }
+
+/// The most digits of a number that [`Rules::number_of`] reads.
+const MAX_DIGITS: usize = 9;
 
 /// The settings with the options of one model, for one operation.
 struct Rules {
@@ -326,12 +335,19 @@ impl Rules {
     fn slug(&self, text: &str) -> String {
         self.settings.slug(text, self.style, &self.separator, self.max_length)
     }
-}
 
-/// Returns the number after a text in a slug.
-fn number_of(slug: &str, text: &str, separator: &str) -> Option<u32> {
-    let number = slug.strip_prefix(text)?.strip_prefix(separator)?;
-    let value: u32 = number.parse().ok().filter(|value| (2..1_000_000_000).contains(value))?;
+    /// Returns a text with a number after it, cut to leave room for the number.
+    fn with_number(&self, text: &str, number: u32) -> String {
+        let end = format!("{}{number}", self.separator);
 
-    (value.to_string() == number).then_some(value)
+        shorten(text, &self.separator, self.max_length - end.len()) + &end
+    }
+
+    /// Returns the number with which [`with_number`](Self::with_number) makes a slug of a text.
+    fn number_of(&self, slug: &str, text: &str) -> Option<u32> {
+        let (_, number) = slug.rsplit_once(&self.separator)?;
+        let number = number.parse().ok().filter(|_| number.len() <= MAX_DIGITS)?;
+
+        (number > 1 && self.with_number(text, number) == slug).then_some(number)
+    }
 }

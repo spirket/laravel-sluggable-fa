@@ -57,7 +57,7 @@ final class Letters
      * Accents, vowel marks, stretched lines, thousands separators, apostrophes, and characters that
      * aren't seen. The half-space isn't one of them: it splits words.
      */
-    private const IGNORED = '/[\x{300}-\x{36F}\x{610}-\x{61A}\x{64B}-\x{65F}\x{670}\x{6D6}-\x{6DC}\x{6DF}-\x{6E8}\x{6EA}-\x{6ED}\x{640}\x{66C}\'\x{2018}\x{2019}\x{2BC}\x{AD}\x{61C}\x{200D}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2069}\x{FE00}-\x{FE0F}\x{FEFF}]+/u';
+    private const IGNORED = '[\x{300}-\x{36F}\x{610}-\x{61A}\x{64B}-\x{65F}\x{670}\x{6D6}-\x{6DC}\x{6DF}-\x{6E8}\x{6EA}-\x{6ED}\x{640}\x{66C}\'\x{2018}\x{2019}\x{2BC}\x{AD}\x{61C}\x{200D}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2069}\x{FE00}-\x{FE0F}\x{FEFF}]+';
 
     /** @var array<string, string>|null */
     private static ?array $folds = null;
@@ -65,9 +65,11 @@ final class Letters
     public static function fold(string $text): string
     {
         $text = strtr($text, self::$folds ??= self::folds());
+        // The second character of a pair can come after a stretched line or a vowel mark.
+        $text = (string) preg_replace('/(?<=[ای])('.self::IGNORED.')(?=[\x{653}\x{654}])/u', '', $text);
         $text = strtr($text, self::PAIRS);
 
-        return (string) preg_replace(self::IGNORED, '', $text);
+        return (string) preg_replace('/'.self::IGNORED.'/u', '', $text);
     }
 
     /** @return array<string, string> */

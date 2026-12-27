@@ -1,6 +1,6 @@
 [package]
 name = "laravel-sluggable-fa"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.99"
 authors = ["Morteza Negahi"]
@@ -22,12 +22,13 @@ database-postgres = ["laravel-rust/database-postgres"]
 database-mysql = ["laravel-rust/database-mysql"]
 
 [dependencies]
-laravel-rust = { version = ">=0.5, <0.7", default-features = false, features = ["database"] }
+laravel-rust = { version = ">=0.5, <0.8", default-features = false, features = ["database"] }
 serde_json = "1"
 tracing = "0.1"
+unicode-normalization = "0.1"
 
 [dev-dependencies]
-laravel-rust = { version = ">=0.5, <0.7", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
+laravel-rust = { version = ">=0.5, <0.8", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
 

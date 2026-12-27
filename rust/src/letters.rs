@@ -1,3 +1,5 @@
+use unicode_normalization::char::is_combining_mark;
+
 /// What a character does to a slug.
 pub enum Kind {
     /// It is part of a word, written as this character.
@@ -81,7 +83,7 @@ pub fn fold(c: char) -> Kind {
         _ => {
             if let Some(shape) = SHAPES.iter().find(|(first, last, _)| (*first..=*last).contains(&c)) {
                 Kind::Stays(shape.2)
-            } else if c.is_alphanumeric() {
+            } else if c.is_alphanumeric() || is_combining_mark(c) {
                 Kind::Stays(c)
             } else {
                 Kind::Splits
