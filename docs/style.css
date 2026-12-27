@@ -548,3 +548,13 @@ code[dir="rtl"] { font-size: 1em; }
 /* The button under a list that site.js folds on a narrow screen */
 .unfold { display: flex; inline-size: 100%; min-block-size: 3rem; margin-block: .75rem 1.5rem; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: .75rem; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .works li[hidden], tr[hidden] { display: none !important; }
+
+/* Fifth look. On a wide screen code and tables get more room than the lines of text, and table text is the size of the text around it. */
+table { font-size: 1rem; }
+th { font-size: .9375rem; }
+@media (min-width: 75rem) {
+  .columns { grid-template-columns: 12rem minmax(0, 1fr) 12rem; gap: clamp(2rem, 3vw, 3.5rem); }
+  .docs main { max-inline-size: 52rem; }
+  .docs main > .lead, .text > :is(p, ul, ol, blockquote, h2, h3) { max-inline-size: 46rem; }
+  pre { font-size: .8125rem; }
+}
