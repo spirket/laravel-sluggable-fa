@@ -519,8 +519,10 @@ function docsPage(id, pages, index) {
       </nav>
     </aside>
     <main id="content">
+      <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>${page.group}</span></p>
       <h1>${text.titles[page.id]}</h1>
       <p class="lead">${page.summary}</p>
+      ${contents.length > 1 ? `<details class="jump"><summary>${text.onPage}</summary><ul>${toc}</ul></details>` : ""}
       <div class="text">
 ${body}
       </div>

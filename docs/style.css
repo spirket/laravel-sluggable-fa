@@ -428,3 +428,26 @@ pre[data-file]::before { content: attr(data-file); display: block; position: sti
 @media (prefers-reduced-motion: reduce) { .does li a { transition: none; } .does li a:hover { translate: none; } }
 
 .text :not(pre) > code { background: light-dark(#eef0f2, #23262c); }
+
+/* Where the page is: the package and the part of the guide, above the title. */
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block-end: .9rem; color: var(--quiet); font-size: .875rem; }
+.crumb a { color: var(--quiet); font: 500 .8125rem/1.6 var(--code); }
+.crumb a:hover { color: var(--lamp); }
+.crumb i { opacity: .5; font-style: normal; }
+/* The headings of the page, for screens that have no room for the list at the side. */
+.jump { display: none; margin-block: 1.5rem 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.jump summary { display: flex; align-items: center; justify-content: space-between; min-block-size: 3rem; padding-inline: 1rem; color: var(--ink); font-weight: 600; cursor: pointer; list-style: none; }
+.jump summary::-webkit-details-marker { display: none; }
+.jump summary::after { content: ""; inline-size: .5rem; block-size: .5rem; border: solid var(--quiet); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s; }
+.jump[open] summary::after { rotate: -135deg; }
+.jump ul { margin: 0; padding: 0 1rem .75rem; list-style: none; }
+.jump a { display: block; padding-block: .6rem; border-block-start: 1px solid var(--line); color: var(--text); }
+@media (max-width: 75rem) { .jump { display: block; } }
+/* The page before and the page after, as two cards. */
+.steps { gap: .75rem; }
+.steps a { flex: 1; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: border-color .2s; }
+.steps a:hover { border-color: var(--lamp); }
+.steps a:hover strong { text-decoration: none; }
+.steps > span { flex: 1; }
+@media (max-width: 34rem) { .steps { flex-direction: column; } .steps .next { text-align: start; } }
+@media (prefers-reduced-motion: reduce) { .jump summary::after, .steps a { transition: none; } }

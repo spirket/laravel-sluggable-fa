@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"اسلاگ فارسی برای مدل‌های لاراول","description":"مدل هنگام ذخیره اسلاگ خودش را می‌سازد و آن را یکتا نگه می‌دارد.","inLanguage":"fa","url":"https://spirket.github.io/laravel-sluggable-fa/fa/models/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/fa/"},{"@type":"ListItem","position":2,"name":"اسلاگ فارسی برای مدل‌های لاراول","item":"https://spirket.github.io/laravel-sluggable-fa/fa/models/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=3d765fd8">
+  <link rel="stylesheet" href="../../style.css?v=6ee2ca44">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=3d765fd8" defer></script>
+  <script src="../../site.js?v=6ee2ca44" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -58,8 +58,10 @@
       </nav>
     </aside>
     <main id="content">
+      <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>شروع</span></p>
       <h1>اسلاگ فارسی برای مدل‌های لاراول</h1>
       <p class="lead">مدل هنگام ذخیره اسلاگ خودش را می‌سازد و آن را یکتا نگه می‌دارد.</p>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#slug">اسلاگ برای مدل</a></li><li><a href="#table">جدول</a></li><li><a href="#saved">چه چیزی ذخیره می‌شود</a></li><li><a href="#own">اسلاگ دلخواه</a></li><li><a href="#existing">ردیف‌هایی که از قبل هستند</a></li><li><a href="#options">گزینه‌ها</a></li><li><a href="#columns">چند ستون</a></li><li><a href="#taken">اسلاگی که قبلاً هست</a></li><li><a href="#examples">یک مثال برای هر گزینه</a></li></ul></details>
       <div class="text">
 <h2 id="slug"><a href="#slug">اسلاگ برای مدل</a></h2>
 <p>برای ستون اسلاگ ایندکس یکتا (unique) بگذارید. اگر دو درخواست هم‌زمان یک عنوان را ذخیره کنند، ممکن است هر دو یک اسلاگ بگیرند و فقط ایندکس جلوی دومی را می‌گیرد.</p>

@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Persian slugs for Laravel models","description":"A model makes its own slug when it is saved, and keeps it unique.","inLanguage":"en","url":"https://spirket.github.io/laravel-sluggable-fa/models/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/"},{"@type":"ListItem","position":2,"name":"Persian slugs for Laravel models","item":"https://spirket.github.io/laravel-sluggable-fa/models/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=3d765fd8">
+  <link rel="stylesheet" href="../style.css?v=6ee2ca44">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=3d765fd8" defer></script>
+  <script src="../site.js?v=6ee2ca44" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -58,8 +58,10 @@
       </nav>
     </aside>
     <main id="content">
+      <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>Get started</span></p>
       <h1>Persian slugs for Laravel models</h1>
       <p class="lead">A model makes its own slug when it is saved, and keeps it unique.</p>
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#slug">Give a model a slug</a></li><li><a href="#table">The table</a></li><li><a href="#saved">What is saved</a></li><li><a href="#own">A slug of your own</a></li><li><a href="#existing">Rows that are already there</a></li><li><a href="#options">Options</a></li><li><a href="#columns">Several columns</a></li><li><a href="#taken">A slug that is taken</a></li><li><a href="#examples">An example of each option</a></li></ul></details>
       <div class="text">
 <h2 id="slug"><a href="#slug">Give a model a slug</a></h2>
 <p>Give the slug&#39;s column a unique index. Two requests that save the same title at the same moment can pick the same slug, and only the index stops the second one.</p>
