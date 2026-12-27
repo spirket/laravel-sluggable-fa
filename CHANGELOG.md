@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - **Faster for repeated long titles:** a new row whose slug is cut at the maximum length ran one query for each row with the same title. It runs four now, however many there are.
 - With `OnUpdate`, `on_update`, or `onUpdate`, a long slug keeps its number when the new title gives the same slug.
