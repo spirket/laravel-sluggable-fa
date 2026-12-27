@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"نصب Laravel Sluggable FA در PHP، Go یا Rust","description":"پکیج را به برنامه‌ای در Laravel Go، Laravel Rust یا Laravel برای PHP اضافه کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-sluggable-fa/fa/install/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/fa/"},{"@type":"ListItem","position":2,"name":"نصب Laravel Sluggable FA در PHP، Go یا Rust","item":"https://spirket.github.io/laravel-sluggable-fa/fa/install/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=c1ea132f">
+  <link rel="stylesheet" href="../../style.css?v=f6b2809f">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=c1ea132f" defer></script>
+  <script src="../../site.js?v=f6b2809f" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -64,7 +64,32 @@
 <h2 id="get"><a href="#get">دریافت پکیج</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">cargo add laravel-sluggable-fa</code></pre><pre class="go" tabindex="0"><code dir="ltr">go get github.com/spirket/laravel-sluggable-fa</code></pre><pre class="php" tabindex="0"><code dir="ltr">composer require spirket/laravel-sluggable-fa</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="register"><a href="#register">معرفی به برنامه</a></h2>
-<p>در Go، <code dir="ltr">slug.New()</code> را به <code dir="ltr">laravel.Options.Packages</code> اضافه کنید. در Rust، <code dir="ltr">SluggableServiceProvider</code> را به providerهای برنامه اضافه کنید. در PHP، لاراول خودش پکیج را پیدا می‌کند.</p>
+<p>هر برنامه پکیج‌هایش را در یک فایل معرفی می‌کند: <code dir="ltr">bootstrap/app.go</code> در Laravel Go و <code dir="ltr">src/app.rs</code> در Laravel Rust. در PHP، لاراول خودش پکیج را پیدا می‌کند.</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::Application;
+<span class="hljs-keyword">use</span> laravel::foundation::ApplicationBuilder;
+<span class="hljs-keyword">use</span> laravel_sluggable_fa::SluggableServiceProvider;
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">configure</span>() <span class="hljs-punctuation">-&gt;</span> ApplicationBuilder {
+    Application::<span class="hljs-title function_ invoke__">configure</span>()
+        .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
+            providers.<span class="hljs-title function_ invoke__">add</span>(SluggableServiceProvider);
+        })
+        <span class="hljs-comment">// ...</span>
+}</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-keyword">package</span> bootstrap
+
+<span class="hljs-keyword">import</span> (
+	slug <span class="hljs-string">&quot;github.com/spirket/laravel-sluggable-fa&quot;</span>
+	laravel <span class="hljs-string">&quot;go.laravel.com&quot;</span>
+)
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Options</span><span class="hljs-params">()</span></span> laravel.Options {
+	<span class="hljs-keyword">return</span> laravel.Options{
+		Packages: []laravel.Package{slug.New()},
+		<span class="hljs-comment">// ...</span>
+	}
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// <bdi dir="rtl">لازم نیست چیزی اضافه کنید. لاراول service provider خود پکیج را از composer.json آن می‌خواند:</bdi></span>
+<span class="hljs-comment">// Negahi\Sluggable\SluggableServiceProvider</span></code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>تنظیمات صفحه‌های بعد در Go و Rust در همین فایل نوشته می‌شوند و در PHP در <code dir="ltr">config/sluggable-fa.php</code>.</p>
 <h2 id="works-with"><a href="#works-with">سازگاری</a></h2>
 <div class="table" tabindex="0"><table>
 <thead>

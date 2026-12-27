@@ -18,7 +18,46 @@ composer require spirket/laravel-sluggable-fa
 
 ## Register it
 
-In Go, add `slug.New()` to `laravel.Options.Packages`. In Rust, add `SluggableServiceProvider` to the application's providers. Laravel for PHP finds the package by itself.
+An application lists its packages in one file: `bootstrap/app.go` in Laravel Go, and `src/app.rs` in Laravel Rust. Laravel for PHP finds the package by itself.
+
+```go
+// bootstrap/app.go
+package bootstrap
+
+import (
+	slug "github.com/spirket/laravel-sluggable-fa"
+	laravel "go.laravel.com"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Packages: []laravel.Package{slug.New()},
+		// ...
+	}
+}
+```
+
+```rust
+// src/app.rs
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+use laravel_sluggable_fa::SluggableServiceProvider;
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_providers(|providers| {
+            providers.add(SluggableServiceProvider);
+        })
+        // ...
+}
+```
+
+```php
+// Nothing to add. Laravel reads the package's own service provider,
+// Negahi\Sluggable\SluggableServiceProvider, from its composer.json.
+```
+
+The settings of the next pages go into the same file in Go and Rust, and into `config/sluggable-fa.php` in PHP.
 
 ## What it works with
 

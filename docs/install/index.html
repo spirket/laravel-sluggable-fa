@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Install Laravel Sluggable FA in PHP, Go, or Rust","description":"Add the package to an application in Laravel Go, Laravel Rust, or Laravel for PHP.","inLanguage":"en","url":"https://spirket.github.io/laravel-sluggable-fa/install/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/"},{"@type":"ListItem","position":2,"name":"Install Laravel Sluggable FA in PHP, Go, or Rust","item":"https://spirket.github.io/laravel-sluggable-fa/install/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=c1ea132f">
+  <link rel="stylesheet" href="../style.css?v=f6b2809f">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=c1ea132f" defer></script>
+  <script src="../site.js?v=f6b2809f" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -64,7 +64,32 @@
 <h2 id="get"><a href="#get">Get the package</a></h2>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr">cargo add laravel-sluggable-fa</code></pre><pre class="go" tabindex="0"><code dir="ltr">go get github.com/spirket/laravel-sluggable-fa</code></pre><pre class="php" tabindex="0"><code dir="ltr">composer require spirket/laravel-sluggable-fa</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 <h2 id="register"><a href="#register">Register it</a></h2>
-<p>In Go, add <code dir="ltr">slug.New()</code> to <code dir="ltr">laravel.Options.Packages</code>. In Rust, add <code dir="ltr">SluggableServiceProvider</code> to the application&#39;s providers. Laravel for PHP finds the package by itself.</p>
+<p>An application lists its packages in one file: <code dir="ltr">bootstrap/app.go</code> in Laravel Go, and <code dir="ltr">src/app.rs</code> in Laravel Rust. Laravel for PHP finds the package by itself.</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::Application;
+<span class="hljs-keyword">use</span> laravel::foundation::ApplicationBuilder;
+<span class="hljs-keyword">use</span> laravel_sluggable_fa::SluggableServiceProvider;
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">configure</span>() <span class="hljs-punctuation">-&gt;</span> ApplicationBuilder {
+    Application::<span class="hljs-title function_ invoke__">configure</span>()
+        .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
+            providers.<span class="hljs-title function_ invoke__">add</span>(SluggableServiceProvider);
+        })
+        <span class="hljs-comment">// ...</span>
+}</code></pre><pre class="go" tabindex="0" data-file="bootstrap/app.go"><code dir="ltr"><span class="hljs-keyword">package</span> bootstrap
+
+<span class="hljs-keyword">import</span> (
+	slug <span class="hljs-string">&quot;github.com/spirket/laravel-sluggable-fa&quot;</span>
+	laravel <span class="hljs-string">&quot;go.laravel.com&quot;</span>
+)
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Options</span><span class="hljs-params">()</span></span> laravel.Options {
+	<span class="hljs-keyword">return</span> laravel.Options{
+		Packages: []laravel.Package{slug.New()},
+		<span class="hljs-comment">// ...</span>
+	}
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// Nothing to add. Laravel reads the package&#x27;s own service provider,</span>
+<span class="hljs-comment">// Negahi\Sluggable\SluggableServiceProvider, from its composer.json.</span></code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>The settings of the next pages go into the same file in Go and Rust, and into <code dir="ltr">config/sluggable-fa.php</code> in PHP.</p>
 <h2 id="works-with"><a href="#works-with">What it works with</a></h2>
 <div class="table" tabindex="0"><table>
 <thead>

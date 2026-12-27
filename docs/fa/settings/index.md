@@ -15,22 +15,29 @@
 دو تنظیم دیگر در کد هستند: رقم فارسی و کلمه‌های فینگلیش خودتان. در PHP این دستور فایل را می‌سازد: `php artisan vendor:publish --tag=sluggable-fa-config`.
 
 ```go
-slug.New(func(cfg *slug.Config) {
-	cfg.PersianDigits = true
-	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
-})
+// bootstrap/app.go
+Packages: []laravel.Package{
+	slug.New(func(cfg *slug.Config) {
+		cfg.PersianDigits = true
+		cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
+	}),
+},
 ```
 
 ```rust
-use laravel::Application;
+// src/app.rs
 use laravel_sluggable_fa::SluggableConfig;
 
-Application::configure().with_config(|config, _env| {
-    let slugs = config.section_mut::<SluggableConfig>();
-    slugs.persian_digits = true;
-    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
-    slugs.words.insert("راحت".into(), "rahat".into());
-});
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(SluggableServiceProvider);
+    })
+    .with_config(|config, _env| {
+        let slugs = config.section_mut::<SluggableConfig>();
+        slugs.persian_digits = true;
+        slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+        slugs.words.insert("راحت".into(), "rahat".into());
+    })
 ```
 
 ```php

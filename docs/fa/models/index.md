@@ -7,6 +7,7 @@
 برای ستون اسلاگ ایندکس یکتا (unique) بگذارید. اگر دو درخواست هم‌زمان یک عنوان را ذخیره کنند، ممکن است هر دو یک اسلاگ بگیرند و فقط ایندکس جلوی دومی را می‌گیرد.
 
 ```go
+// models/post.go
 import slug "github.com/spirket/laravel-sluggable-fa"
 
 type Post struct {
@@ -25,6 +26,7 @@ func (p *Post) Updating(ctx context.Context, values db.Values) error {
 ```
 
 ```rust
+// src/models/post.rs
 use laravel::model::{Changes, Draft, Hooks, model};
 use laravel_sluggable_fa::SlugOptions;
 
@@ -53,6 +55,7 @@ impl Hooks for Post {
 ```
 
 ```php
+// app/Models/Post.php
 use Illuminate\Database\Eloquent\Model;
 use Negahi\Sluggable\HasSlug;
 use Negahi\Sluggable\SlugOptions;

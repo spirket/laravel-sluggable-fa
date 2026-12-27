@@ -11,6 +11,7 @@
 نام‌های مهم خودتان، مثل برندها، را اضافه کنید. هر کلید می‌تواند چند کلمه باشد و حروف کیبورد عربی در کلید با حروف فارسی یکی هستند.
 
 ```go
+// bootstrap/app.go
 slug.New(func(cfg *slug.Config) {
 	cfg.PersianDigits = true
 	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
@@ -18,6 +19,7 @@ slug.New(func(cfg *slug.Config) {
 ```
 
 ```rust
+// src/app.rs
 use laravel::Application;
 use laravel_sluggable_fa::SluggableConfig;
 

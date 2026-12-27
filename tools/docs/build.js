@@ -221,14 +221,22 @@ function blocks(source) {
   return { body, found };
 }
 
+// A block that starts with its file's name as a comment, such as "// bootstrap/app.go", shows the name above the code.
+function named(code) {
+  const [, file, rest] = code.match(/^(?:\/\/|#) ((?:[\w.-]+\/)*[\w.-]*\.(?:go|rs|php|env|toml|json))\n([^]*)$/) ?? [];
+  return file ? [` data-file="${file}"`, rest] : ["", code];
+}
+
 function figure(members, text) {
   if (members.length === 1) {
     const [{ language, code }] = members;
-    return `<figure class="code prompt" dir="ltr"><pre tabindex="0"><code>${highlight(code, language)}</code></pre>${copyButton(text)}</figure>`;
+    const [file, rest] = named(code);
+    return `<figure class="code prompt" dir="ltr"><pre tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>${copyButton(text)}</figure>`;
   }
   const panels = Object.keys(codes).map((id) => {
     const { language, code } = members.find((member) => member.tab === id);
-    return `<pre class="${id}" tabindex="0"><code>${highlight(code, language)}</code></pre>`;
+    const [file, rest] = named(code);
+    return `<pre class="${id}" tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>`;
   });
 
   return `<figure class="code" dir="ltr">${panels.join("")}${copyButton(text)}</figure>`;

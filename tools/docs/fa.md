@@ -18,7 +18,46 @@ composer require spirket/laravel-sluggable-fa
 
 ### معرفی به برنامه {#register}
 
-در Go، `slug.New()` را به `laravel.Options.Packages` اضافه کنید. در Rust، `SluggableServiceProvider` را به providerهای برنامه اضافه کنید. در PHP، لاراول خودش پکیج را پیدا می‌کند.
+هر برنامه پکیج‌هایش را در یک فایل معرفی می‌کند: `bootstrap/app.go` در Laravel Go و `src/app.rs` در Laravel Rust. در PHP، لاراول خودش پکیج را پیدا می‌کند.
+
+```go
+// bootstrap/app.go
+package bootstrap
+
+import (
+	slug "github.com/spirket/laravel-sluggable-fa"
+	laravel "go.laravel.com"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Packages: []laravel.Package{slug.New()},
+		// ...
+	}
+}
+```
+
+```rust
+// src/app.rs
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+use laravel_sluggable_fa::SluggableServiceProvider;
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_providers(|providers| {
+            providers.add(SluggableServiceProvider);
+        })
+        // ...
+}
+```
+
+```php
+// لازم نیست چیزی اضافه کنید. لاراول service provider خود پکیج را از composer.json آن می‌خواند:
+// Negahi\Sluggable\SluggableServiceProvider
+```
+
+تنظیمات صفحه‌های بعد در Go و Rust در همین فایل نوشته می‌شوند و در PHP در `config/sluggable-fa.php`.
 
 ### سازگاری {#works-with}
 
@@ -38,6 +77,7 @@ composer require spirket/laravel-sluggable-fa
 برای ستون اسلاگ ایندکس یکتا (unique) بگذارید. اگر دو درخواست هم‌زمان یک عنوان را ذخیره کنند، ممکن است هر دو یک اسلاگ بگیرند و فقط ایندکس جلوی دومی را می‌گیرد.
 
 ```go
+// models/post.go
 import slug "github.com/spirket/laravel-sluggable-fa"
 
 type Post struct {
@@ -56,6 +96,7 @@ func (p *Post) Updating(ctx context.Context, values db.Values) error {
 ```
 
 ```rust
+// src/models/post.rs
 use laravel::model::{Changes, Draft, Hooks, model};
 use laravel_sluggable_fa::SlugOptions;
 
@@ -84,6 +125,7 @@ impl Hooks for Post {
 ```
 
 ```php
+// app/Models/Post.php
 use Illuminate\Database\Eloquent\Model;
 use Negahi\Sluggable\HasSlug;
 use Negahi\Sluggable\SlugOptions;
@@ -454,22 +496,29 @@ Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 دو تنظیم دیگر در کد هستند: رقم فارسی و کلمه‌های فینگلیش خودتان. در PHP این دستور فایل را می‌سازد: `php artisan vendor:publish --tag=sluggable-fa-config`.
 
 ```go
-slug.New(func(cfg *slug.Config) {
-	cfg.PersianDigits = true
-	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
-})
+// bootstrap/app.go
+Packages: []laravel.Package{
+	slug.New(func(cfg *slug.Config) {
+		cfg.PersianDigits = true
+		cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
+	}),
+},
 ```
 
 ```rust
-use laravel::Application;
+// src/app.rs
 use laravel_sluggable_fa::SluggableConfig;
 
-Application::configure().with_config(|config, _env| {
-    let slugs = config.section_mut::<SluggableConfig>();
-    slugs.persian_digits = true;
-    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
-    slugs.words.insert("راحت".into(), "rahat".into());
-});
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(SluggableServiceProvider);
+    })
+    .with_config(|config, _env| {
+        let slugs = config.section_mut::<SluggableConfig>();
+        slugs.persian_digits = true;
+        slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+        slugs.words.insert("راحت".into(), "rahat".into());
+    })
 ```
 
 ```php
@@ -517,6 +566,7 @@ configure(SluggableConfig { style: "finglish".into(), max_length: 80, ..Default:
 نام‌های مهم خودتان، مثل برندها، را اضافه کنید. هر کلید می‌تواند چند کلمه باشد و حروف کیبورد عربی در کلید با حروف فارسی یکی هستند.
 
 ```go
+// bootstrap/app.go
 slug.New(func(cfg *slug.Config) {
 	cfg.PersianDigits = true
 	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
@@ -524,6 +574,7 @@ slug.New(func(cfg *slug.Config) {
 ```
 
 ```rust
+// src/app.rs
 use laravel::Application;
 use laravel_sluggable_fa::SluggableConfig;
 

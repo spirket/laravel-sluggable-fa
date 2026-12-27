@@ -18,7 +18,46 @@ composer require spirket/laravel-sluggable-fa
 
 ### Register it {#register}
 
-In Go, add `slug.New()` to `laravel.Options.Packages`. In Rust, add `SluggableServiceProvider` to the application's providers. Laravel for PHP finds the package by itself.
+An application lists its packages in one file: `bootstrap/app.go` in Laravel Go, and `src/app.rs` in Laravel Rust. Laravel for PHP finds the package by itself.
+
+```go
+// bootstrap/app.go
+package bootstrap
+
+import (
+	slug "github.com/spirket/laravel-sluggable-fa"
+	laravel "go.laravel.com"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Packages: []laravel.Package{slug.New()},
+		// ...
+	}
+}
+```
+
+```rust
+// src/app.rs
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+use laravel_sluggable_fa::SluggableServiceProvider;
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_providers(|providers| {
+            providers.add(SluggableServiceProvider);
+        })
+        // ...
+}
+```
+
+```php
+// Nothing to add. Laravel reads the package's own service provider,
+// Negahi\Sluggable\SluggableServiceProvider, from its composer.json.
+```
+
+The settings of the next pages go into the same file in Go and Rust, and into `config/sluggable-fa.php` in PHP.
 
 ### What it works with {#works-with}
 
@@ -38,6 +77,7 @@ In Go, add `slug.New()` to `laravel.Options.Packages`. In Rust, add `SluggableSe
 Give the slug's column a unique index. Two requests that save the same title at the same moment can pick the same slug, and only the index stops the second one.
 
 ```go
+// models/post.go
 import slug "github.com/spirket/laravel-sluggable-fa"
 
 type Post struct {
@@ -56,6 +96,7 @@ func (p *Post) Updating(ctx context.Context, values db.Values) error {
 ```
 
 ```rust
+// src/models/post.rs
 use laravel::model::{Changes, Draft, Hooks, model};
 use laravel_sluggable_fa::SlugOptions;
 
@@ -84,6 +125,7 @@ impl Hooks for Post {
 ```
 
 ```php
+// app/Models/Post.php
 use Illuminate\Database\Eloquent\Model;
 use Negahi\Sluggable\HasSlug;
 use Negahi\Sluggable\SlugOptions;
@@ -454,22 +496,29 @@ A slug has at most 200 characters unless the settings say otherwise. It is cut a
 Two more are set in code: Persian digits, and your own Finglish words. In PHP, this command makes the file: `php artisan vendor:publish --tag=sluggable-fa-config`.
 
 ```go
-slug.New(func(cfg *slug.Config) {
-	cfg.PersianDigits = true
-	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
-})
+// bootstrap/app.go
+Packages: []laravel.Package{
+	slug.New(func(cfg *slug.Config) {
+		cfg.PersianDigits = true
+		cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
+	}),
+},
 ```
 
 ```rust
-use laravel::Application;
+// src/app.rs
 use laravel_sluggable_fa::SluggableConfig;
 
-Application::configure().with_config(|config, _env| {
-    let slugs = config.section_mut::<SluggableConfig>();
-    slugs.persian_digits = true;
-    slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
-    slugs.words.insert("راحت".into(), "rahat".into());
-});
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(SluggableServiceProvider);
+    })
+    .with_config(|config, _env| {
+        let slugs = config.section_mut::<SluggableConfig>();
+        slugs.persian_digits = true;
+        slugs.words.insert("دیجی‌کالا".into(), "digikala".into());
+        slugs.words.insert("راحت".into(), "rahat".into());
+    })
 ```
 
 ```php
@@ -517,6 +566,7 @@ Persian doesn't write its short vowels, so no program can spell every word corre
 Add the names that matter to you, such as brands. A key can have several words, and an Arabic keyboard's letters in a key are the same as the Persian ones.
 
 ```go
+// bootstrap/app.go
 slug.New(func(cfg *slug.Config) {
 	cfg.PersianDigits = true
 	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
@@ -524,6 +574,7 @@ slug.New(func(cfg *slug.Config) {
 ```
 
 ```rust
+// src/app.rs
 use laravel::Application;
 use laravel_sluggable_fa::SluggableConfig;
 

@@ -11,6 +11,7 @@ Persian doesn't write its short vowels, so no program can spell every word corre
 Add the names that matter to you, such as brands. A key can have several words, and an Arabic keyboard's letters in a key are the same as the Persian ones.
 
 ```go
+// bootstrap/app.go
 slug.New(func(cfg *slug.Config) {
 	cfg.PersianDigits = true
 	cfg.Words = map[string]string{"دیجی‌کالا": "digikala", "راحت": "rahat"}
@@ -18,6 +19,7 @@ slug.New(func(cfg *slug.Config) {
 ```
 
 ```rust
+// src/app.rs
 use laravel::Application;
 use laravel_sluggable_fa::SluggableConfig;
 
