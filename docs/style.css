@@ -558,3 +558,78 @@ th { font-size: .9375rem; }
   .docs main > .lead, .text > :is(p, ul, ol, blockquote, h2, h3) { max-inline-size: 46rem; }
   pre { font-size: .8125rem; }
 }
+
+/* The guide as a reference. These rules are the same in the docs of every Spirket package, so change them in all of them. */
+/* A title is written as its words are, because Go and gRPC aren't GO and GRPC. */
+.docs h1 { font: 750 clamp(1.875rem, 3vw, 2.375rem)/1.2 var(--body); letter-spacing: -.025em; text-transform: none; text-wrap: balance; }
+[lang="fa"] .docs h1 { font: 750 clamp(1.625rem, 2.6vw, 2.125rem)/1.6 var(--body); letter-spacing: 0; }
+.docs main > .lead { margin-block-start: .6rem; font-size: 1.0625rem; }
+.docs .text { margin-block-start: 2rem; padding-block-start: 2rem; border-block-start: 1px solid var(--line); }
+.text h2 { margin-block: 3.25rem 1rem; font-size: 1.375rem; }
+.text > h2:first-child { margin-block-start: 0; }
+.text h2 a::after { content: "#"; margin-inline-start: .5rem; color: var(--red-text); opacity: 0; transition: opacity .15s; }
+.text h2 a:is(:hover, :focus-visible)::after { opacity: 1; }
+.text h2 a:hover { text-decoration: none; }
+.text h4 { margin-block: 2rem .75rem; color: var(--ink); font-size: 1.0625rem; font-weight: 650; }
+
+/* The chapters at the side: a line runs beside them, and the open one has its own piece of it. */
+.docs aside nav > strong { margin-block-end: .5rem; color: var(--ink); font-size: .8125rem; font-weight: 650; }
+.docs aside nav ul, .toc ul { border-inline-start: 1px solid var(--line); }
+.docs aside nav li a, .toc a { margin-inline-start: -1px; padding-inline-start: .9rem; border-inline-start: 2px solid transparent; }
+.docs aside nav li a:hover, .toc a:hover { border-color: var(--quiet); }
+.docs aside nav li a[aria-current], .toc a[aria-current] { border-color: var(--red-text); }
+.toc strong { margin-block-end: .5rem; color: var(--ink); font-weight: 650; }
+
+/* The search is a field that a reader finds at once, with the key that opens it. */
+.docs .tools > .search { min-inline-size: 9.5rem; padding-inline: .75rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+.docs .tools > .search:hover { border-color: var(--quiet); }
+.search kbd { margin-inline-start: auto; padding: 0 .4rem; border: 1px solid var(--edge); border-radius: 4px; color: var(--quiet); font: 400 .75rem/1.6 var(--code); }
+.home .search kbd { display: none; }
+@media (max-width: 75rem) { .docs .tools > .search { min-inline-size: 2.75rem; padding-inline: 0; justify-content: center; border: 0; background: none; } .search kbd { display: none; } }
+
+/* Code has its languages in its own head, so the reader changes them where they read. */
+.docs .code, .docs .table, .docs .command { border: 1px solid var(--line); border-radius: 10px; }
+.docs .code { margin-block: 1.5rem; }
+.code .head { display: flex; gap: .25rem; align-items: center; min-block-size: 2.75rem; padding-inline: .6rem 3.5rem; border-block-end: 1px solid var(--line); }
+.code .head button { position: relative; min-block-size: 2.75rem; padding-inline: .7rem; color: var(--quiet); font: 550 .8125rem/1 "Schibsted Grotesk", sans-serif; }
+.code .head button:hover { color: var(--ink); }
+.code .head button[aria-pressed="true"] { color: var(--ink); }
+.code .head button[aria-pressed="true"]::after { content: ""; position: absolute; inset-inline: .7rem; inset-block-end: -1px; block-size: 2px; background: var(--lamp); }
+.code .head > span { padding-inline: .55rem; color: var(--quiet); font: 500 .8125rem/1.5 var(--code); }
+.code:has(> .head) .copy { inset-block-start: .25rem; background: none; }
+.code:has(> .head) .copy::before { display: none; }
+.code:has(> .head) pre { padding-right: 1.15rem; }
+.code:has(> .head) pre[data-file]::before { margin-right: -1.15rem; border: 0; padding-block-end: 0; margin-block-end: .35rem; opacity: .85; }
+.home .code .head { display: none; }
+
+/* Tables have a head that stands apart, and room at their sides. */
+.docs .table { margin-block: 1.5rem; }
+.docs .ticks .table { margin: 0; }
+.docs .table :is(th, td) { padding: .7rem 1rem; font-size: .9375rem; }
+.docs .table thead th { background: var(--panel); color: var(--ink); font-size: .8125rem; font-weight: 600; }
+.docs .table tbody tr:last-child > * { border-block-end: 0; }
+@media (max-width: 40rem) {
+  .docs .table tr { padding-inline: 1rem; }
+  .docs .table tr > * { padding-inline: 0; }
+  .docs .ticks .table { border: 0; }
+  .docs .ticks .table tr { padding-inline: 0; }
+}
+
+/* What a reader must not miss: a note, or a warning when money or data is at stake. */
+.callout { margin-block: 1.5rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-inline-start: 3px solid var(--tone); border-radius: 10px; background: color-mix(in srgb, var(--tone) 7%, var(--page)); }
+.callout.note { --tone: light-dark(#2f6fb3, #7fb4ea); }
+.callout.warning { --tone: light-dark(#b45a00, #ff9d45); }
+.callout > strong { display: block; margin-block-end: .25rem; color: var(--tone); font-size: .875rem; font-weight: 700; }
+.text .callout > p { margin-block: 0; padding: 0; }
+.text .callout > p + p { margin-block-start: .6rem !important; }
+
+/* The ways to help with a page, above the next one. */
+.help { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-block: 3.5rem 0; padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); color: var(--quiet); font-size: .875rem; }
+.help a { display: inline-flex; align-items: center; min-block-size: 2.25rem; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .3em; }
+.help a:hover { color: var(--ink); text-decoration-color: var(--lamp); }
+.docs .steps { margin-block-start: 1.25rem; }
+@media print {
+  .bar, aside, .side, .steps, .help, .jump, .copy, .code .head, footer { display: none !important; }
+  .columns { display: block; }
+  :root { color-scheme: light !important; }
+}

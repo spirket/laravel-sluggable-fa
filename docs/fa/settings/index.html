@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"تنظیمات Laravel Sluggable FA","description":"سبک، جداکننده و طول اسلاگ را برای کل برنامه انتخاب کنید.","inLanguage":"fa","url":"https://spirket.github.io/laravel-sluggable-fa/fa/settings/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/fa/"},{"@type":"ListItem","position":2,"name":"تنظیمات Laravel Sluggable FA","item":"https://spirket.github.io/laravel-sluggable-fa/fa/settings/"}]}]}</script>
   <link rel="icon" href="../../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../../fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../style.css?v=ad2964de">
+  <link rel="stylesheet" href="../../style.css?v=73e800ec">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../../site.js?v=ad2964de" defer></script>
+  <script src="../../site.js?v=73e800ec" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">رفتن به محتوا</a>
@@ -39,7 +39,7 @@
         <spirket-packages lang="fa" current="laravel-sluggable-fa"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages>
       </nav>
       <div class="tools">
-        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span></button>
+        <button type="button" class="search" aria-label="جست‌وجو"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Zm4.5-1.5L17 17"/></svg><span>جست‌وجو</span><kbd aria-hidden="true">/</kbd></button>
         <div class="code-in"><span>زبان کد</span><div class="switch" role="group" aria-label="زبان کد" dir="ltr"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div></div>
         <button type="button" class="theme" aria-label="تغییر حالت روشن و تیره"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17a7 7 0 1 0 0-14v14Zm0 0a7 7 0 0 1 0-14"/></svg></button>
         <a class="other" href="../../settings/" lang="en" hreflang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>English</a>
@@ -90,7 +90,7 @@
 </tbody></table></div>
 <h2 id="code"><a href="#code">در کد</a></h2>
 <p>دو تنظیم دیگر در کد هستند: رقم فارسی و کلمه‌های فینگلیش خودتان. در PHP این دستور فایل را می‌سازد: <code dir="ltr">php artisan vendor:publish --tag=sluggable-fa-config</code>.</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_sluggable_fa::SluggableConfig;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0" data-file="src/app.rs"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_sluggable_fa::SluggableConfig;
 
 Application::<span class="hljs-title function_ invoke__">configure</span>()
     .<span class="hljs-title function_ invoke__">with_providers</span>(|providers| {
@@ -127,7 +127,7 @@ Application::<span class="hljs-title function_ invoke__">configure</span>()
 <p>اسلاگ فینگلیش همیشه رقم لاتین دارد.</p>
 <h2 id="panel"><a href="#panel">از پنل</a></h2>
 <p>اگر مدیر تنظیمات را در پنل عوض می‌کند، تابعی به پکیج بدهید که آن‌ها را برگرداند. این کار اختیاری است و تنظیمات بالا جایگزین آن هستند:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> std::collections::BTreeMap;
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> std::collections::BTreeMap;
 <span class="hljs-keyword">use</span> std::sync::RwLock;
 <span class="hljs-keyword">use</span> laravel_sluggable_fa::settings_using;
 
@@ -164,11 +164,12 @@ slug.SettingsUsing(<span class="hljs-function"><span class="hljs-keyword">func</
 <p>برنامه با تنظیمی که قابل استفاده نیست بالا نمی‌آید و خطا نام آن را می‌گوید: سبکی جز <code dir="ltr">persian</code> و <code dir="ltr">finglish</code>، جداکننده‌ای جز <code dir="ltr">-</code> و <code dir="ltr">_</code>، یا طول کمتر از ۱۰. اگر <a href="#panel">تابع شما</a> چنین تنظیمی برگرداند، خطا در log نوشته می‌شود و تنظیمات جایگزین به جای کل جواب می‌آید.</p>
 <h2 id="outside"><a href="#outside">بیرون از برنامه‌ی لاراول</a></h2>
 <p>یک برنامه‌ی خط فرمان یا اسکریپت که پکیج را نصب نمی‌کند می‌تواند همین تنظیمات را یک بار، هنگام شروع، بدهد:</p>
-<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_sluggable_fa::{SluggableConfig, configure};
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_sluggable_fa::{SluggableConfig, configure};
 
 <span class="hljs-title function_ invoke__">configure</span>(SluggableConfig { style: <span class="hljs-string">&quot;finglish&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(), max_length: <span class="hljs-number">80</span>, ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>() })?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: <span class="hljs-number">80</span>})</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
+      <p class="help"><a href="https://github.com/spirket/laravel-sluggable-fa/edit/main/tools/docs/fa.md">ویرایش این صفحه</a><a href="https://github.com/spirket/laravel-sluggable-fa/issues/new?title=Docs%3A%20settings">گزارش مشکل</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md">تغییرات نسخه‌ها</a></p>
       <nav class="steps" aria-label="قبلی / بعدی"><a class="previous" href="../text/"><span>قبلی</span><strong>متن بدون مدل</strong></a><a class="next" href="../finglish/"><span>بعدی</span><strong>فینگلیش</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/fa/">از پکیج‌های اسپرکت</a><span>ساختهٔ <a href="https://github.com/m-negahi" rel="author">مرتضی نگهی</a></span><a href="https://spirket.github.io/fa/packages/">همهٔ پکیج‌ها</a><a href="https://github.com/spirket/laravel-sluggable-fa">گیت‌هاب</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/LICENSE">MIT</a></footer>
     </main>
