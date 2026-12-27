@@ -544,3 +544,7 @@ code[dir="rtl"] { font-size: 1em; }
   .code:not(.prompt) pre code { white-space: inherit; }
   .table:not(.names):has(th:nth-child(4)) td[data-label]:not([data-label=""])::before { content: attr(data-label); margin-inline-end: .3rem; color: var(--quiet); font-size: .75rem; }
 }
+
+/* The button under a list that site.js folds on a narrow screen */
+.unfold { display: flex; inline-size: 100%; min-block-size: 3rem; margin-block: .75rem 1.5rem; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: .75rem; background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.works li[hidden], tr[hidden] { display: none !important; }

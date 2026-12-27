@@ -571,3 +571,29 @@ if (document.body.classList.contains("home") && document.querySelector(".index")
   addEventListener("keydown", (event) => event.key === "Escape" && show(false));
   matchMedia("(min-width: 60.0625rem)").addEventListener("change", () => show(false));
 }
+
+// A long list or table shows its first rows on a narrow screen, with a button for the rest.
+
+if (matchMedia("(max-width: 40rem)").matches) {
+  const persian = document.documentElement.lang === "fa";
+  const fold = (rows, keep, after) => {
+    if (rows.length <= keep + 3) return;
+    const rest = rows.slice(keep);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "unfold";
+    button.textContent = persian ? `نمایش هر ${rows.length.toLocaleString("fa-IR")} مورد` : `Show all ${rows.length}`;
+    button.addEventListener("click", () => {
+      for (const row of rest) row.hidden = false;
+      button.remove();
+    });
+    for (const row of rest) row.hidden = true;
+    after.after(button);
+  };
+  for (const list of document.querySelectorAll(".works ul")) fold([...list.children], 8, list);
+  for (const table of document.querySelectorAll(".table")) {
+    // A row that the address points at stays in view.
+    if (location.hash && table.querySelector(`[id="${CSS.escape(location.hash.slice(1))}"]`)) continue;
+    fold([...table.querySelectorAll("tbody tr")], 6, table);
+  }
+}
