@@ -525,3 +525,49 @@ document.querySelectorAll(".table table").forEach((table) => {
   const labels = [...table.querySelectorAll("thead th")].map((head) => head.textContent.trim());
   table.querySelectorAll("tbody tr").forEach((row) => [...row.children].forEach((cell, at) => cell.dataset.label ?? (cell.dataset.label = labels[at] ?? "")));
 });
+
+// The first page has no menu of chapters, so a narrow screen gets one made from the page's own links.
+
+if (document.body.classList.contains("home") && document.querySelector(".index")) {
+  const persian = document.documentElement.lang === "fa";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "menu";
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", "menu");
+  button.setAttribute("aria-label", persian ? "فهرست" : "Menu");
+  button.innerHTML = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>';
+  document.querySelector(".tools").append(button);
+
+  const panel = document.createElement("aside");
+  panel.id = "menu";
+  const ways = document.createElement("p");
+  ways.className = "ways";
+  for (const link of document.querySelectorAll(".bar nav a")) {
+    if (link.closest("spirket-packages") || /github\.com/.test(link.href)) {
+      const copy = document.createElement("a");
+      copy.href = link.href;
+      copy.textContent = link.textContent;
+      if (link.closest("spirket-packages")) copy.className = "all";
+      ways.prepend(copy);
+    }
+  }
+  const chapters = document.createElement("nav");
+  chapters.setAttribute("aria-label", document.querySelector(".index h2")?.textContent ?? "");
+  for (const title of document.querySelectorAll(".index h3")) {
+    const strong = document.createElement("strong");
+    strong.textContent = title.textContent;
+    const list = title.nextElementSibling?.cloneNode(true);
+    if (list) chapters.append(strong, list);
+  }
+  panel.append(ways, chapters);
+  document.querySelector(".bar").after(panel);
+
+  const show = (open) => {
+    document.body.classList.toggle("opened", open);
+    button.setAttribute("aria-expanded", open);
+  };
+  button.addEventListener("click", () => show(!document.body.classList.contains("opened")));
+  addEventListener("keydown", (event) => event.key === "Escape" && show(false));
+  matchMedia("(min-width: 60.0625rem)").addEventListener("change", () => show(false));
+}

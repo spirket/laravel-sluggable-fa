@@ -527,3 +527,11 @@ code[dir="rtl"] { font-size: 1em; }
   .table:has(th:nth-child(3):last-child) td:nth-child(2) { color: inherit; }
   .works li strong { white-space: normal; overflow-wrap: break-word; line-height: 1.25; }
 }
+
+/* The first page's menu of chapters, which site.js makes for a narrow screen */
+
+.home > aside { display: none; }
+@media (max-width: 60rem) {
+  .home.opened > aside { display: block; overflow-y: auto; }
+  .home > aside strong { margin-block-start: .25rem; }
+}
