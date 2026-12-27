@@ -56,16 +56,18 @@ final class Settings
     public static function use(?Closure $source): void
     {
         [self::$source, self::$read, self::$current] = [$source, null, null];
+        Answers::forget();
     }
 
     /**
-     * Asks the application for the settings at each call, so that a change applies without a restart.
+     * Asks the application for the settings in each request and job, so that a change applies without a restart.
      *
      * @param  (Closure(): (array<string, mixed>|null))|null  $resolver
      */
     public static function resolveUsing(?Closure $resolver): void
     {
         [self::$resolver, self::$asked, self::$resolved] = [$resolver, null, null];
+        Answers::forget();
     }
 
     public static function current(): self
@@ -77,7 +79,20 @@ final class Settings
         }
 
         // A resolver that saves a model with a slug gets the configuration, and doesn't ask itself again.
-        return self::$resolver === null || self::$resolving ? self::$current : self::resolve(self::$resolver, self::$current, $config);
+        if (self::$resolver === null || self::$resolving) {
+            return self::$current;
+        }
+
+        $answers = Answers::current();
+        if ($answers?->settings !== null) {
+            return $answers->settings;
+        }
+        $settings = self::resolve(self::$resolver, self::$current, $config);
+        if ($answers !== null) {
+            $answers->settings = $settings;
+        }
+
+        return $settings;
     }
 
     /** @param array<string, mixed> $config */

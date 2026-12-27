@@ -3,6 +3,7 @@
 namespace Negahi\Sluggable\Tests;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Negahi\Sluggable\Slug;
@@ -148,14 +149,15 @@ final class ModelsTest extends TestCase
         $this->assertNull(Post::findBySlug((string) $books->slug, Post::where('title', 'طلا')));
     }
 
-    public function test_one_slug_has_the_settings_of_one_answer(): void
+    public function test_each_request_asks_for_the_settings_once(): void
     {
         $asked = 0;
         Slug::settingsUsing(function () use (&$asked): array {
             return ['separator' => ['_', '-'][$asked++ % 2]];
         });
-        $slugs = array_map(static fn (): string => Post::create(['title' => 'قیمت طلا'])->slug, [1, 2, 3]);
-        $this->assertSame(['قیمت_طلا', 'قیمت-طلا', 'قیمت_طلا_2'], $slugs);
-        $this->assertSame(3, $asked);
+        Route::get('/posts', static fn (): string => implode(' ', array_map(static fn (): string => Post::create(['title' => 'قیمت طلا'])->slug, [1, 2])));
+        $this->get('/posts')->assertSee('قیمت_طلا قیمت_طلا_2');
+        $this->get('/posts')->assertSee('قیمت-طلا قیمت-طلا-2');
+        $this->assertSame(2, $asked);
     }
 }

@@ -147,13 +147,18 @@ slug.SettingsUsing(<span class="hljs-function"><span class="hljs-keyword">func</
 		cfg.Style = panel.Style
 		cfg.Words = panel.Words
 	}
-})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// app/Providers/AppServiceProvider.php, in boot(). The panel saves an array with the keys of config/sluggable-fa.php:</span>
-<span class="hljs-comment">// <bdi dir="rtl">Cache::forever(&#x27;slugs&#x27;, [&#x27;style&#x27; =&gt; &#x27;finglish&#x27;, &#x27;words&#x27; =&gt; [&#x27;راحت&#x27; =&gt; &#x27;rahat&#x27;]]);</bdi></span>
-<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Cache</span>;
+})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// app/Providers/AppServiceProvider.php, in boot(). Setting is your own model, whose value is an array with the keys of config/sluggable-fa.php:</span>
+<span class="hljs-comment">// <bdi dir="rtl">Setting::create([&#x27;name&#x27; =&gt; &#x27;slugs&#x27;, &#x27;value&#x27; =&gt; [&#x27;style&#x27; =&gt; &#x27;finglish&#x27;, &#x27;words&#x27; =&gt; [&#x27;راحت&#x27; =&gt; &#x27;rahat&#x27;]]]);</bdi></span>
+<span class="hljs-keyword">use</span> <span class="hljs-title">App</span>\<span class="hljs-title">Models</span>\<span class="hljs-title">Setting</span>;
 <span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Sluggable</span>\<span class="hljs-title">Slug</span>;
 
-<span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">settingsUsing</span>(fn () =&gt; <span class="hljs-title class_">Cache</span>::<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">&#x27;slugs&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<p>این تابع برای هر اسلاگی که ساخته یا پیدا می‌شود اجرا می‌شود و پکیج جوابش را هیچ‌وقت نگه نمی‌دارد. تغییر بدون راه‌اندازی دوباره‌ی سرور، Octane یا queue worker همان لحظه اثر می‌کند. اسلاگ‌هایی که ذخیره شده‌اند همان‌طور می‌مانند. در Go و Rust، خود تابع نمی‌تواند اسلاگ بسازد.</p>
+<span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">settingsUsing</span>(fn () =&gt; <span class="hljs-title class_">Setting</span>::<span class="hljs-title function_ invoke__">firstWhere</span>(<span class="hljs-string">&#x27;name&#x27;</span>, <span class="hljs-string">&#x27;slugs&#x27;</span>)?-&gt;value);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>پکیج این تابع را بارها صدا می‌زند، پس تغییر بدون راه‌اندازی دوباره‌ی سرور، Octane یا queue worker اثر می‌کند:</p>
+<ul>
+<li><strong>PHP:</strong> در هر درخواست و هر job یک بار، وقتی اولین اسلاگ به تنظیمات نیاز دارد. تابع می‌تواند از پایگاه داده بخواند، که یک query هزینه دارد. تغییر از درخواست یا job بعدی اثر می‌کند. اگر دستوری از خودتان دارید که هیچ‌وقت تمام نمی‌شود، در حلقه‌ی آن <code dir="ltr">app()-&gt;forgetScopedInstances()</code> را صدا بزنید.</li>
+<li><strong>Go و Rust:</strong> برای هر اسلاگی که ساخته یا پیدا می‌شود، پس تغییر همان لحظه اثر می‌کند. تابع آنچه را برنامه در حافظه دارد می‌خواند، مثل نمونه‌ی بالا، و خودش نمی‌تواند اسلاگ بسازد.</li>
+</ul>
+<p>اسلاگ‌هایی که ذخیره شده‌اند همان‌طور می‌مانند.</p>
 <p>تنظیمی که نباشد، <code dir="ltr">null</code> باشد، متن خالی باشد یا طول ۰ باشد از تنظیمات جایگزین می‌آید. فهرست خالی کلمه‌ها همان‌طور که هست استفاده می‌شود.</p>
 <h2 id="wrong"><a href="#wrong">تنظیم اشتباه</a></h2>
 <p>برنامه با تنظیمی که قابل استفاده نیست بالا نمی‌آید و خطا نام آن را می‌گوید: سبکی جز <code dir="ltr">persian</code> و <code dir="ltr">finglish</code>، جداکننده‌ای جز <code dir="ltr">-</code> و <code dir="ltr">_</code>، یا طول کمتر از ۱۰. اگر <a href="#panel">تابع شما</a> چنین تنظیمی برگرداند، خطا در log نوشته می‌شود و تنظیمات جایگزین به جای کل جواب می‌آید.</p>

@@ -568,15 +568,20 @@ settings_using(|config| {
 ```
 
 ```php
-// app/Providers/AppServiceProvider.php, in boot(). The panel saves an array with the keys of config/sluggable-fa.php:
-// Cache::forever('slugs', ['style' => 'finglish', 'words' => ['راحت' => 'rahat']]);
-use Illuminate\Support\Facades\Cache;
+// app/Providers/AppServiceProvider.php, in boot(). Setting is your own model, whose value is an array with the keys of config/sluggable-fa.php:
+// Setting::create(['name' => 'slugs', 'value' => ['style' => 'finglish', 'words' => ['راحت' => 'rahat']]]);
+use App\Models\Setting;
 use Negahi\Sluggable\Slug;
 
-Slug::settingsUsing(fn () => Cache::get('slugs'));
+Slug::settingsUsing(fn () => Setting::firstWhere('name', 'slugs')?->value);
 ```
 
-این تابع برای هر اسلاگی که ساخته یا پیدا می‌شود اجرا می‌شود و پکیج جوابش را هیچ‌وقت نگه نمی‌دارد. تغییر بدون راه‌اندازی دوباره‌ی سرور، Octane یا queue worker همان لحظه اثر می‌کند. اسلاگ‌هایی که ذخیره شده‌اند همان‌طور می‌مانند. در Go و Rust، خود تابع نمی‌تواند اسلاگ بسازد.
+پکیج این تابع را بارها صدا می‌زند، پس تغییر بدون راه‌اندازی دوباره‌ی سرور، Octane یا queue worker اثر می‌کند:
+
+- **PHP:** در هر درخواست و هر job یک بار، وقتی اولین اسلاگ به تنظیمات نیاز دارد. تابع می‌تواند از پایگاه داده بخواند، که یک query هزینه دارد. تغییر از درخواست یا job بعدی اثر می‌کند. اگر دستوری از خودتان دارید که هیچ‌وقت تمام نمی‌شود، در حلقه‌ی آن `app()->forgetScopedInstances()` را صدا بزنید.
+- **Go و Rust:** برای هر اسلاگی که ساخته یا پیدا می‌شود، پس تغییر همان لحظه اثر می‌کند. تابع آنچه را برنامه در حافظه دارد می‌خواند، مثل نمونه‌ی بالا، و خودش نمی‌تواند اسلاگ بسازد.
+
+اسلاگ‌هایی که ذخیره شده‌اند همان‌طور می‌مانند.
 
 تنظیمی که نباشد، `null` باشد، متن خالی باشد یا طول ۰ باشد از تنظیمات جایگزین می‌آید. فهرست خالی کلمه‌ها همان‌طور که هست استفاده می‌شود.
 
