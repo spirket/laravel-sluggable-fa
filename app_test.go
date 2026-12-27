@@ -247,3 +247,19 @@ func TestMistakesInAModel(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestSettingsUsingInModels(t *testing.T) {
+	eachDatabase(t, func(t *testing.T, ctx context.Context) {
+		t.Cleanup(func() { slug.SettingsUsing(nil) })
+		asked, separators := 0, []string{"_", "-"}
+		slug.SettingsUsing(func(cfg *slug.Config) {
+			cfg.Separator = separators[asked%2]
+			asked++
+		})
+		// The answer is another one each time, and one slug has only one of them.
+		equal(t, post(t, ctx, "قیمت طلا", "").Slug, "قیمت_طلا")
+		equal(t, post(t, ctx, "قیمت طلا", "").Slug, "قیمت-طلا")
+		equal(t, post(t, ctx, "قیمت طلا", "").Slug, "قیمت_طلا_2")
+		equal(t, asked, 3)
+	})
+}

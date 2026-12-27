@@ -61,7 +61,7 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>تنظیم</span></p>
       <h1>تنظیمات Laravel Sluggable FA</h1>
       <p class="lead">سبک، جداکننده و طول اسلاگ را برای کل برنامه انتخاب کنید.</p>
-      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#environment">متغیرهای محیطی</a></li><li><a href="#code">در کد</a></li><li><a href="#wrong">تنظیم اشتباه</a></li><li><a href="#outside">بیرون از برنامه‌ی لاراول</a></li></ul></details>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#environment">متغیرهای محیطی</a></li><li><a href="#code">در کد</a></li><li><a href="#panel">از پنل</a></li><li><a href="#wrong">تنظیم اشتباه</a></li><li><a href="#outside">بیرون از برنامه‌ی لاراول</a></li></ul></details>
       <div class="text">
 <h2 id="environment"><a href="#environment">متغیرهای محیطی</a></h2>
 <div class="table" tabindex="0"><table>
@@ -125,8 +125,38 @@ Application::<span class="hljs-title function_ invoke__">configure</span>()
 </tr>
 </tbody></table></div>
 <p>اسلاگ فینگلیش همیشه رقم لاتین دارد.</p>
+<h2 id="panel"><a href="#panel">از پنل</a></h2>
+<p>اگر مدیر تنظیمات را در پنل عوض می‌کند، تابعی به پکیج بدهید که آن‌ها را برگرداند. این کار اختیاری است و تنظیمات بالا جایگزین آن هستند:</p>
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> std::collections::BTreeMap;
+<span class="hljs-keyword">use</span> std::sync::RwLock;
+<span class="hljs-keyword">use</span> laravel_sluggable_fa::settings_using;
+
+<span class="hljs-comment">/// What the panel saved. The application fills it when it starts, and after each change.</span>
+<span class="hljs-keyword">static</span> SAVED: RwLock&lt;<span class="hljs-type">Option</span>&lt;(<span class="hljs-type">String</span>, BTreeMap&lt;<span class="hljs-type">String</span>, <span class="hljs-type">String</span>&gt;)&gt;&gt; = RwLock::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-literal">None</span>);
+
+<span class="hljs-title function_ invoke__">settings_using</span>(|config| {
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">let</span> <span class="hljs-variable">Some</span>((style, words)) = &amp;*SAVED.<span class="hljs-title function_ invoke__">read</span>().<span class="hljs-title function_ invoke__">unwrap</span>() {
+        config.style = style.<span class="hljs-title function_ invoke__">clone</span>();
+        config.words = words.<span class="hljs-title function_ invoke__">clone</span>();
+    }
+});</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-comment">// What the panel saved. The application fills it when it starts, and after each change.</span>
+<span class="hljs-keyword">var</span> saved atomic.Pointer[slug.Config]
+
+slug.SettingsUsing(<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(cfg *slug.Config)</span></span> {
+	<span class="hljs-keyword">if</span> panel := saved.Load(); panel != <span class="hljs-literal">nil</span> {
+		cfg.Style = panel.Style
+		cfg.Words = panel.Words
+	}
+})</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-comment">// app/Providers/AppServiceProvider.php, in boot(). The panel saves an array with the keys of config/sluggable-fa.php:</span>
+<span class="hljs-comment">// <bdi dir="rtl">Cache::forever(&#x27;slugs&#x27;, [&#x27;style&#x27; =&gt; &#x27;finglish&#x27;, &#x27;words&#x27; =&gt; [&#x27;راحت&#x27; =&gt; &#x27;rahat&#x27;]]);</bdi></span>
+<span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Support</span>\<span class="hljs-title">Facades</span>\<span class="hljs-title">Cache</span>;
+<span class="hljs-keyword">use</span> <span class="hljs-title">Negahi</span>\<span class="hljs-title">Sluggable</span>\<span class="hljs-title">Slug</span>;
+
+<span class="hljs-title class_">Slug</span>::<span class="hljs-title function_ invoke__">settingsUsing</span>(fn () =&gt; <span class="hljs-title class_">Cache</span>::<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">&#x27;slugs&#x27;</span>));</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<p>این تابع برای هر اسلاگی که ساخته یا پیدا می‌شود اجرا می‌شود و پکیج جوابش را هیچ‌وقت نگه نمی‌دارد. تغییر بدون راه‌اندازی دوباره‌ی سرور، Octane یا queue worker همان لحظه اثر می‌کند. اسلاگ‌هایی که ذخیره شده‌اند همان‌طور می‌مانند. در Go و Rust، خود تابع نمی‌تواند اسلاگ بسازد.</p>
+<p>تنظیمی که نباشد، <code dir="ltr">null</code> باشد، متن خالی باشد یا طول ۰ باشد از تنظیمات جایگزین می‌آید. فهرست خالی کلمه‌ها همان‌طور که هست استفاده می‌شود.</p>
 <h2 id="wrong"><a href="#wrong">تنظیم اشتباه</a></h2>
-<p>برنامه با تنظیمی که قابل استفاده نیست بالا نمی‌آید و خطا نام آن را می‌گوید: سبکی جز <code dir="ltr">persian</code> و <code dir="ltr">finglish</code>، جداکننده‌ای جز <code dir="ltr">-</code> و <code dir="ltr">_</code>، یا طول کمتر از ۱۰.</p>
+<p>برنامه با تنظیمی که قابل استفاده نیست بالا نمی‌آید و خطا نام آن را می‌گوید: سبکی جز <code dir="ltr">persian</code> و <code dir="ltr">finglish</code>، جداکننده‌ای جز <code dir="ltr">-</code> و <code dir="ltr">_</code>، یا طول کمتر از ۱۰. اگر <a href="#panel">تابع شما</a> چنین تنظیمی برگرداند، خطا در log نوشته می‌شود و تنظیمات جایگزین به جای کل جواب می‌آید.</p>
 <h2 id="outside"><a href="#outside">بیرون از برنامه‌ی لاراول</a></h2>
 <p>یک برنامه‌ی خط فرمان یا اسکریپت که پکیج را نصب نمی‌کند می‌تواند همین تنظیمات را یک بار، هنگام شروع، بدهد:</p>
 <figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_sluggable_fa::{SluggableConfig, configure};
@@ -139,7 +169,7 @@ Application::<span class="hljs-title function_ invoke__">configure</span>()
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به‌صورت Markdown</span></button>
-      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#environment">متغیرهای محیطی</a></li><li><a href="#code">در کد</a></li><li><a href="#wrong">تنظیم اشتباه</a></li><li><a href="#outside">بیرون از برنامه‌ی لاراول</a></li></ul></nav>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#environment">متغیرهای محیطی</a></li><li><a href="#code">در کد</a></li><li><a href="#panel">از پنل</a></li><li><a href="#wrong">تنظیم اشتباه</a></li><li><a href="#outside">بیرون از برنامه‌ی لاراول</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

@@ -3,6 +3,8 @@ package slug
 import (
 	"cmp"
 	"fmt"
+	"log/slog"
+	"maps"
 	"sync/atomic"
 
 	laravel "go.laravel.com"
@@ -30,7 +32,18 @@ type Config struct {
 	spellings spellings
 }
 
-var current atomic.Pointer[Config]
+var (
+	current atomic.Pointer[Config]
+	// resolver is the function of [SettingsUsing], if any.
+	resolver atomic.Pointer[func(cfg *Config)]
+	// resolved is what the resolver's last answer became. It is used again only
+	// for an equal answer, to save reading its words again.
+	resolved atomic.Pointer[resolution]
+)
+
+type resolution struct {
+	base, asked, built *Config
+}
 
 func init() {
 	if err := Configure(Config{}); err != nil {
@@ -38,29 +51,108 @@ func init() {
 	}
 }
 
+// SettingsUsing asks the application for the settings, such as those that an
+// admin changes in a panel:
+//
+//	slug.SettingsUsing(func(cfg *slug.Config) {
+//		saved := panel.Load()
+//		cfg.Style = saved.Style
+//		cfg.Words = saved.Words
+//	})
+//
+// cfg has the settings of [New] or [Configure]. They stay where change leaves a
+// field alone, or sets it to "", 0, or nil. change is called for each slug
+// that is made or found, and its answer is never kept, so a change applies at
+// once. It can run in several goroutines at once, and it can't make slugs
+// itself.
+//
+// Settings that can't be used, such as an unknown style, are written to the log,
+// and those of [New] or [Configure] are used. SettingsUsing(nil) stops asking.
+func SettingsUsing(change func(cfg *Config)) {
+	if change == nil {
+		resolver.Store(nil)
+		return
+	}
+	resolver.Store(&change)
+}
+
+// settings returns the settings of now. An operation asks once, so that they
+// can't change in the middle of it.
 func settings() *Config {
-	return current.Load()
+	base, change := current.Load(), resolver.Load()
+	if change == nil {
+		return base
+	}
+
+	asked := base.clone()
+	(*change)(asked)
+	last := resolved.Load()
+	same := last != nil && last.base == base && last.asked.equal(asked)
+	if same && last.built != nil {
+		return last.built
+	}
+	// The application can change its own map after this.
+	next := &resolution{base: base, asked: asked.clone()}
+	built, err := asked.build(base)
+	if err == nil {
+		next.built = built
+	} else {
+		built = base
+		if !same {
+			slog.Error("The settings of slug.SettingsUsing can't be used, so the ones of the configuration are.", "error", err)
+		}
+	}
+	resolved.Store(next)
+
+	return built
+}
+
+func (c *Config) clone() *Config {
+	copied := *c
+	copied.Words = maps.Clone(c.Words)
+
+	return &copied
+}
+
+func (c *Config) equal(other *Config) bool {
+	return c.Style == other.Style && c.Separator == other.Separator && c.MaxLength == other.MaxLength &&
+		c.PersianDigits == other.PersianDigits && maps.Equal(c.Words, other.Words)
 }
 
 // Configure changes the settings of a program that doesn't install the package
 // with [New]. An empty field keeps its default. Call it once, while the program
-// starts.
+// starts. [SettingsUsing] is for settings that change later.
 func Configure(cfg Config) error {
-	cfg.Style = cmp.Or(cfg.Style, Persian)
-	cfg.Separator = cmp.Or(cfg.Separator, "-")
-	cfg.MaxLength = cmp.Or(cfg.MaxLength, 200)
-
-	if err := check(cfg.Style, cfg.Separator, cfg.MaxLength); err != nil {
-		return err
-	}
-	spellings, err := newSpellings(cfg.Words)
+	built, err := cfg.build(&Config{Style: Persian, Separator: "-", MaxLength: 200})
 	if err != nil {
 		return err
 	}
-	cfg.spellings = spellings
-	current.Store(&cfg)
+	current.Store(built)
 
 	return nil
+}
+
+// build checks the settings, and returns them ready to use. A field that is
+// "", 0, or nil gets its value from base.
+func (c *Config) build(base *Config) (*Config, error) {
+	cfg := c.clone()
+	cfg.Style = cmp.Or(cfg.Style, base.Style)
+	cfg.Separator = cmp.Or(cfg.Separator, base.Separator)
+	cfg.MaxLength = cmp.Or(cfg.MaxLength, base.MaxLength)
+	if cfg.Words == nil {
+		cfg.Words = base.Words
+	}
+
+	if err := check(cfg.Style, cfg.Separator, cfg.MaxLength); err != nil {
+		return nil, err
+	}
+	spellings, err := newSpellings(cfg.Words)
+	if err != nil {
+		return nil, err
+	}
+	cfg.spellings = spellings
+
+	return cfg, nil
 }
 
 func check(style Style, separator string, maxLength int) error {

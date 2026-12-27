@@ -535,9 +535,54 @@ return [
 
 اسلاگ فینگلیش همیشه رقم لاتین دارد.
 
+### از پنل {#panel}
+
+اگر مدیر تنظیمات را در پنل عوض می‌کند، تابعی به پکیج بدهید که آن‌ها را برگرداند. این کار اختیاری است و تنظیمات بالا جایگزین آن هستند:
+
+```go
+// What the panel saved. The application fills it when it starts, and after each change.
+var saved atomic.Pointer[slug.Config]
+
+slug.SettingsUsing(func(cfg *slug.Config) {
+	if panel := saved.Load(); panel != nil {
+		cfg.Style = panel.Style
+		cfg.Words = panel.Words
+	}
+})
+```
+
+```rust
+use std::collections::BTreeMap;
+use std::sync::RwLock;
+use laravel_sluggable_fa::settings_using;
+
+/// What the panel saved. The application fills it when it starts, and after each change.
+static SAVED: RwLock<Option<(String, BTreeMap<String, String>)>> = RwLock::new(None);
+
+settings_using(|config| {
+    if let Some((style, words)) = &*SAVED.read().unwrap() {
+        config.style = style.clone();
+        config.words = words.clone();
+    }
+});
+```
+
+```php
+// app/Providers/AppServiceProvider.php, in boot(). The panel saves an array with the keys of config/sluggable-fa.php:
+// Cache::forever('slugs', ['style' => 'finglish', 'words' => ['راحت' => 'rahat']]);
+use Illuminate\Support\Facades\Cache;
+use Negahi\Sluggable\Slug;
+
+Slug::settingsUsing(fn () => Cache::get('slugs'));
+```
+
+این تابع برای هر اسلاگی که ساخته یا پیدا می‌شود اجرا می‌شود و پکیج جوابش را هیچ‌وقت نگه نمی‌دارد. تغییر بدون راه‌اندازی دوباره‌ی سرور، Octane یا queue worker همان لحظه اثر می‌کند. اسلاگ‌هایی که ذخیره شده‌اند همان‌طور می‌مانند. در Go و Rust، خود تابع نمی‌تواند اسلاگ بسازد.
+
+تنظیمی که نباشد، `null` باشد، متن خالی باشد یا طول ۰ باشد از تنظیمات جایگزین می‌آید. فهرست خالی کلمه‌ها همان‌طور که هست استفاده می‌شود.
+
 ### تنظیم اشتباه {#wrong}
 
-برنامه با تنظیمی که قابل استفاده نیست بالا نمی‌آید و خطا نام آن را می‌گوید: سبکی جز `persian` و `finglish`، جداکننده‌ای جز `-` و `_`، یا طول کمتر از ۱۰.
+برنامه با تنظیمی که قابل استفاده نیست بالا نمی‌آید و خطا نام آن را می‌گوید: سبکی جز `persian` و `finglish`، جداکننده‌ای جز `-` و `_`، یا طول کمتر از ۱۰. اگر [تابع شما](#panel) چنین تنظیمی برگرداند، خطا در log نوشته می‌شود و تنظیمات جایگزین به جای کل جواب می‌آید.
 
 ### بیرون از برنامه‌ی لاراول {#outside}
 

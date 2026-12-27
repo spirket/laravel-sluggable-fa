@@ -40,14 +40,110 @@ pub struct Settings {
     pub spellings: Spellings,
 }
 
-static CURRENT: LazyLock<RwLock<Arc<Settings>>> = LazyLock::new(|| {
-    let settings = Settings::from_config(SluggableConfig::default()).expect("the default settings should be valid");
+/// The settings of [`configure`], and what they became.
+struct Configured {
+    config: SluggableConfig,
+    settings: Arc<Settings>,
+}
 
-    RwLock::new(Arc::new(settings))
+static CURRENT: LazyLock<RwLock<Arc<Configured>>> = LazyLock::new(|| {
+    let config = SluggableConfig::default();
+    let settings = Settings::from_config(config.clone()).expect("the default settings should be valid");
+
+    RwLock::new(Arc::new(Configured {
+        config,
+        settings: Arc::new(settings),
+    }))
 });
 
+type Resolver = Arc<dyn Fn(&mut SluggableConfig) + Send + Sync>;
+
+/// The function of [`settings_using`], if any.
+static RESOLVER: RwLock<Option<Resolver>> = RwLock::new(None);
+
+/// What the resolver's last answer became, or `None` when it couldn't be used. It is used again only
+/// for an equal answer, to save reading its words again.
+struct Resolved {
+    base: Arc<Configured>,
+    asked: SluggableConfig,
+    settings: Option<Arc<Settings>>,
+}
+
+static RESOLVED: RwLock<Option<Resolved>> = RwLock::new(None);
+
+/// Asks the application for the settings, such as those that an admin changes in a panel:
+///
+/// ```
+/// use std::sync::RwLock;
+///
+/// /// What the panel saved. The application fills it when it starts, and after each change.
+/// static STYLE: RwLock<String> = RwLock::new(String::new());
+///
+/// laravel_sluggable_fa::settings_using(|config| {
+///     config.style = STYLE.read().unwrap().clone();
+/// });
+/// # assert_eq!(laravel_sluggable_fa::slug("قیمت طلا"), "قیمت-طلا");
+///
+/// *STYLE.write().unwrap() = "finglish".to_owned();
+/// assert_eq!(laravel_sluggable_fa::slug("قیمت طلا"), "gheymat-tala");
+/// ```
+///
+/// The function gets the settings of the application's configuration. They stay where it leaves a
+/// field alone, a text empty, or the length 0. It is called for
+/// each operation, such as making a slug, and its answer is never kept, so a change applies at
+/// once. It isn't async: read the settings from memory or a cache, not from the database. It can
+/// run on several threads at once, and it can't make slugs itself.
+///
+/// Settings that can't be used, such as an unknown style, are written to the log, and those of the
+/// configuration are used.
+pub fn settings_using(change: impl Fn(&mut SluggableConfig) + Send + Sync + 'static) {
+    *RESOLVER.write().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(change));
+}
+
+/// Returns the settings of now. An operation that needs them more than once asks once, so that they
+/// can't change in the middle of it.
 pub fn settings() -> Arc<Settings> {
-    Arc::clone(&CURRENT.read().unwrap_or_else(PoisonError::into_inner))
+    let base = Arc::clone(&CURRENT.read().unwrap_or_else(PoisonError::into_inner));
+    let Some(change) = RESOLVER.read().unwrap_or_else(PoisonError::into_inner).clone() else {
+        return Arc::clone(&base.settings);
+    };
+
+    let mut asked = base.config.clone();
+    change(&mut asked);
+    let mut seen = false;
+    if let Some(last) = &*RESOLVED.read().unwrap_or_else(PoisonError::into_inner)
+        && Arc::ptr_eq(&last.base, &base)
+        && last.asked == asked
+    {
+        if let Some(settings) = &last.settings {
+            return Arc::clone(settings);
+        }
+        seen = true;
+    }
+
+    let mut config = asked.clone();
+    if config.style.is_empty() {
+        config.style.clone_from(&base.config.style);
+    }
+    if config.separator.is_empty() {
+        config.separator.clone_from(&base.config.separator);
+    }
+    if config.max_length == 0 {
+        config.max_length = base.config.max_length;
+    }
+    let settings = match Settings::from_config(config) {
+        Ok(settings) => Some(Arc::new(settings)),
+        Err(error) => {
+            if !seen {
+                tracing::error!(%error, "The settings of laravel_sluggable_fa::settings_using can't be used, so the ones of the configuration are.");
+            }
+            None
+        }
+    };
+    let used = Arc::clone(settings.as_ref().unwrap_or(&base.settings));
+    *RESOLVED.write().unwrap_or_else(PoisonError::into_inner) = Some(Resolved { base, asked, settings });
+
+    used
 }
 
 impl Settings {
@@ -89,14 +185,14 @@ pub fn check(separator: &str, max_length: usize) -> Result<(), Error> {
 }
 
 /// Changes the settings of a program that doesn't register [`SluggableServiceProvider`]. Call it
-/// once, while the program starts.
+/// once, while the program starts. [`settings_using`] is for settings that change later.
 ///
 /// # Errors
 ///
 /// Returns an error when a setting has a value that it can't have.
 pub fn configure(config: SluggableConfig) -> Result<(), Error> {
-    let settings = Settings::from_config(config)?;
-    *CURRENT.write().unwrap_or_else(PoisonError::into_inner) = Arc::new(settings);
+    let settings = Arc::new(Settings::from_config(config.clone())?);
+    *CURRENT.write().unwrap_or_else(PoisonError::into_inner) = Arc::new(Configured { config, settings });
 
     Ok(())
 }

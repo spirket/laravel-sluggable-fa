@@ -109,6 +109,40 @@ func TestBadSettings(t *testing.T) {
 	equal(t, slug.Make("طلا"), "طلا")
 }
 
+func TestSettingsUsing(t *testing.T) {
+	configure(t, slug.Config{Separator: "_"})
+	t.Cleanup(func() { slug.SettingsUsing(nil) })
+	var saved slug.Config
+	asked := 0
+	slug.SettingsUsing(func(cfg *slug.Config) {
+		asked++
+		*cfg = saved
+	})
+	equal(t, slug.Make("قیمت طلا"), "قیمت_طلا")
+	equal(t, asked, 1)
+
+	// Each change applies to the next slug, and what is empty comes from the configuration.
+	saved.Style = slug.Latin
+	equal(t, slug.Make("قیمت طلا"), "gheymat_tala")
+	saved = slug.Config{Separator: "-", MaxLength: 10, PersianDigits: true}
+	equal(t, slug.Make("قیمت طلا 1405"), "قیمت-طلا")
+	equal(t, slug.Make("طلا 1405"), "طلا-۱۴۰۵")
+	saved.Words = map[string]string{"طلا": "gold"}
+	equal(t, slug.Finglish("طلا"), "gold")
+	saved.Words["طلا"] = "zar"
+	equal(t, slug.Finglish("طلا"), "zar")
+
+	// Settings that can't be used leave the configuration, and a later answer works again.
+	for _, wrong := range []slug.Config{{Style: "arabic"}, {MaxLength: 3}, {Words: map[string]string{"!": "x"}}} {
+		wrong.Separator = "-"
+		saved = wrong
+		equal(t, slug.Make("قیمت طلا"), "قیمت_طلا")
+		equal(t, slug.Make("قیمت طلا"), "قیمت_طلا")
+	}
+	saved = slug.Config{Separator: "-"}
+	equal(t, slug.Make("قیمت طلا"), "قیمت-طلا")
+}
+
 func FuzzMake(f *testing.F) {
 	for _, text := range []string{"كتاب‌هاي تاريخي", "خانه‌ی", "ﻻ", "\u200c ی", "\xff", "İß", "ا\u0653ي\u0654"} {
 		f.Add(text)

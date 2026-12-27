@@ -24,6 +24,7 @@ database-mysql = ["laravel-rust/database-mysql"]
 [dependencies]
 laravel-rust = { version = ">=0.5, <0.7", default-features = false, features = ["database"] }
 serde_json = "1"
+tracing = "0.1"
 
 [dev-dependencies]
 laravel-rust = { version = ">=0.5, <0.7", default-features = false, features = ["database-sqlite", "database-postgres", "database-mysql"] }

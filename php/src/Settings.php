@@ -3,10 +3,12 @@
 namespace Negahi\Sluggable;
 
 use Closure;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use InvalidArgumentException;
 
 /**
- * The settings in config/sluggable-fa.php, or their defaults outside Laravel.
+ * The settings of Slug::settingsUsing() and config/sluggable-fa.php, or their defaults outside Laravel.
  *
  * @internal
  */
@@ -19,6 +21,16 @@ final class Settings
     private static ?array $read = null;
 
     private static ?self $current = null;
+
+    /** @var (Closure(): (array<string, mixed>|null))|null */
+    private static ?Closure $resolver = null;
+
+    private static bool $resolving = false;
+
+    /** @var array<string, mixed>|null The configuration and the resolver's last answer, and the settings that they became. They are used again only for an equal answer. */
+    private static ?array $asked = null;
+
+    private static ?self $resolved = null;
 
     private static ?Finglish $included = null;
 
@@ -46,23 +58,91 @@ final class Settings
         [self::$source, self::$read, self::$current] = [$source, null, null];
     }
 
+    /**
+     * Asks the application for the settings at each call, so that a change applies without a restart.
+     *
+     * @param  (Closure(): (array<string, mixed>|null))|null  $resolver
+     */
+    public static function resolveUsing(?Closure $resolver): void
+    {
+        [self::$resolver, self::$asked, self::$resolved] = [$resolver, null, null];
+    }
+
     public static function current(): self
     {
         $config = self::$source === null ? [] : (self::$source)();
         if (self::$current === null || self::$read !== $config) {
-            $style = $config['style'] ?? Style::Persian;
-            self::$current = new self(
-                $style instanceof Style ? $style : Style::tryFrom((string) $style)
-                    ?? throw new InvalidArgumentException("The style of the slugs is \"$style\", but SLUG_STYLE can only be persian or finglish."),
-                (string) ($config['separator'] ?? '-'),
-                (int) ($config['max_length'] ?? 200),
-                (bool) ($config['persian_digits'] ?? false),
-                (array) ($config['words'] ?? []),
-            );
+            self::$current = self::make($config);
             self::$read = $config;
         }
 
-        return self::$current;
+        // A resolver that saves a model with a slug gets the configuration, and doesn't ask itself again.
+        return self::$resolver === null || self::$resolving ? self::$current : self::resolve(self::$resolver, self::$current, $config);
+    }
+
+    /** @param array<string, mixed> $config */
+    private static function make(array $config): self
+    {
+        $style = $config['style'] ?? Style::Persian;
+
+        return new self(
+            $style instanceof Style ? $style : Style::tryFrom((string) $style)
+                ?? throw new InvalidArgumentException("The style of the slugs is \"$style\", but SLUG_STYLE can only be persian or finglish."),
+            (string) ($config['separator'] ?? '-'),
+            (int) ($config['max_length'] ?? 200),
+            (bool) ($config['persian_digits'] ?? false),
+            (array) ($config['words'] ?? []),
+        );
+    }
+
+    /**
+     * @param  Closure(): (array<string, mixed>|null)  $resolver
+     * @param  array<string, mixed>  $config
+     */
+    private static function resolve(Closure $resolver, self $configured, array $config): self
+    {
+        self::$resolving = true;
+        try {
+            $answer = array_filter($resolver() ?? [], static fn (mixed $value): bool => $value !== null && $value !== '');
+        } finally {
+            self::$resolving = false;
+        }
+        if ($answer === []) {
+            return $configured;
+        }
+
+        $asked = [...$config, ...$answer];
+        $same = $asked === self::$asked;
+        if ($same && self::$resolved !== null) {
+            return self::$resolved;
+        }
+        [self::$asked, self::$resolved] = [$asked, null];
+        try {
+            $settings = self::make($asked);
+            // A word that can't be used fails here, and not in the first slug that has it.
+            if (isset($answer['words'])) {
+                $settings->finglish();
+            }
+
+            return self::$resolved = $settings;
+        } catch (InvalidArgumentException $e) {
+            if (! $same) {
+                self::report($e);
+            }
+
+            return $configured;
+        }
+    }
+
+    private static function report(InvalidArgumentException $e): void
+    {
+        $e = new InvalidArgumentException('The settings of Slug::settingsUsing() can\'t be used, so the ones of the configuration are: '.$e->getMessage(), previous: $e);
+        $app = Container::getInstance();
+        if ($app->bound(ExceptionHandler::class)) {
+            $app->make(ExceptionHandler::class)->report($e);
+        } else {
+            error_log($e->getMessage());
+        }
     }
 
     public function with(?Style $style = null, ?string $separator = null, ?int $maxLength = null): self

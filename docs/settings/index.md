@@ -54,9 +54,54 @@ return [
 
 A Finglish slug always has Latin digits.
 
+## From a panel
+
+When an admin changes the settings in a panel, give the package a function that returns them. It is optional, and the settings above are the fallback:
+
+```go
+// What the panel saved. The application fills it when it starts, and after each change.
+var saved atomic.Pointer[slug.Config]
+
+slug.SettingsUsing(func(cfg *slug.Config) {
+	if panel := saved.Load(); panel != nil {
+		cfg.Style = panel.Style
+		cfg.Words = panel.Words
+	}
+})
+```
+
+```rust
+use std::collections::BTreeMap;
+use std::sync::RwLock;
+use laravel_sluggable_fa::settings_using;
+
+/// What the panel saved. The application fills it when it starts, and after each change.
+static SAVED: RwLock<Option<(String, BTreeMap<String, String>)>> = RwLock::new(None);
+
+settings_using(|config| {
+    if let Some((style, words)) = &*SAVED.read().unwrap() {
+        config.style = style.clone();
+        config.words = words.clone();
+    }
+});
+```
+
+```php
+// app/Providers/AppServiceProvider.php, in boot(). The panel saves an array with the keys of config/sluggable-fa.php:
+// Cache::forever('slugs', ['style' => 'finglish', 'words' => ['راحت' => 'rahat']]);
+use Illuminate\Support\Facades\Cache;
+use Negahi\Sluggable\Slug;
+
+Slug::settingsUsing(fn () => Cache::get('slugs'));
+```
+
+The function runs for each slug that is made or found, and the package never keeps its answer. A change applies at once, without a restart of the server, Octane, or a queue worker. Slugs that are already saved stay as they are. In Go and Rust, the function can't make slugs itself.
+
+A setting that is missing, `null`, an empty text, or a length of 0 comes from the fallback. An empty list of words is used as it is.
+
 ## A wrong setting
 
-The application doesn't start with a setting that can't be used, and the error names it: a style other than `persian` and `finglish`, a separator other than `-` and `_`, or a length under 10.
+The application doesn't start with a setting that can't be used, and the error names it: a style other than `persian` and `finglish`, a separator other than `-` and `_`, or a length under 10. When [your function](#panel) returns such a setting, the error goes to the log, and the fallback replaces the whole answer.
 
 ## Outside a Laravel application
 

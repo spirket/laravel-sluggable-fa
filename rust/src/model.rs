@@ -4,7 +4,7 @@ use laravel::db::{self, Condition, Decode, IntoExpr, col};
 use laravel::model::{Changes, Column, ComparableTo, Draft, Model};
 
 use crate::Style;
-use crate::config::{check, settings};
+use crate::config::{Settings, check, settings};
 use crate::slug::shorten;
 
 /// A column that a slug can be made of.
@@ -172,9 +172,10 @@ where
         let slug = {
             let values = Values::New(draft);
             let by_hand = values.get(self.to).map(SlugText::slug_text).unwrap_or_default();
-            let slug = self.make(&by_hand, &values)?;
+            let rules = self.rules()?;
+            let slug = self.make(&rules, &by_hand, &values)?;
             let rows = self.rows(&values);
-            self.unique(slug, rows).await?
+            self.unique(&rules, slug, rows).await?
         };
         draft.set(self.to, T::from(slug));
 
@@ -199,16 +200,15 @@ where
 
         let slug = {
             let values = Values::Changed(model);
-            let slug = self.make(by_hand, &values)?;
-            if by_hand.is_empty()
-                && (stored == slug || number_of(&stored, &slug, &self.separator_or_default()).is_some())
-            {
+            let rules = self.rules()?;
+            let slug = self.make(&rules, by_hand, &values)?;
+            if by_hand.is_empty() && (stored == slug || number_of(&stored, &slug, &rules.separator).is_some()) {
                 *self.to.__get_mut(model) = T::from(stored);
                 return Ok(());
             }
             let mut rows = self.rows(&values);
             rows = rows.filter(!M::META.key.eq(M::META.key.get(model).clone()));
-            self.unique(slug, rows).await?
+            self.unique(&rules, slug, rows).await?
         };
         *self.to.__get_mut(model) = T::from(slug);
 
@@ -235,7 +235,7 @@ where
         if let Some(model) = with(text).first().await? {
             return Ok(Some(model));
         }
-        let clean = self.clean(text)?;
+        let clean = self.rules()?.slug(text);
         if clean.is_empty() || clean == text {
             return Ok(None);
         }
@@ -243,29 +243,26 @@ where
         with(&clean).first().await
     }
 
-    fn separator_or_default(&self) -> String {
-        self.separator.clone().unwrap_or_else(|| settings().separator.clone())
-    }
-
-    fn max_length_or_default(&self) -> usize {
-        self.max_length.unwrap_or_else(|| settings().max_length)
-    }
-
-    fn clean(&self, text: &str) -> laravel::Result<String> {
-        let (separator, max_length) = (self.separator_or_default(), self.max_length_or_default());
-        check(&separator, max_length)?;
+    fn rules(&self) -> laravel::Result<Rules> {
         let settings = settings();
+        let rules = Rules {
+            style: self.style.unwrap_or(settings.style),
+            separator: self.separator.clone().unwrap_or_else(|| settings.separator.clone()),
+            max_length: self.max_length.unwrap_or(settings.max_length),
+            settings,
+        };
+        check(&rules.separator, rules.max_length)?;
 
-        Ok(settings.slug(text, self.style.unwrap_or(settings.style), &separator, max_length))
+        Ok(rules)
     }
 
     /// Returns the slug of a text, or of the `from` columns when the text is empty.
-    fn make(&self, by_hand: &str, values: &Values<'_, M>) -> laravel::Result<String> {
+    fn make(&self, rules: &Rules, by_hand: &str, values: &Values<'_, M>) -> laravel::Result<String> {
         let slug = if by_hand.is_empty() {
             let parts: Vec<String> = self.from.iter().map(|(text, _)| text(values)).collect();
-            self.clean(&parts.join(" "))?
+            rules.slug(&parts.join(" "))
         } else {
-            self.clean(by_hand)?
+            rules.slug(by_hand)
         };
         if slug.is_empty() {
             return Err(laravel::abort_with(
@@ -287,7 +284,7 @@ where
     /// Returns the slug, with a number after it when another row has it. The database compares the
     /// slugs, because its collation can take two different slugs for the same one, as MySQL does
     /// with آ and ا.
-    async fn unique(&self, slug: String, rows: db::Builder<M>) -> laravel::Result<String> {
+    async fn unique(&self, rules: &Rules, slug: String, rows: db::Builder<M>) -> laravel::Result<String> {
         let taken = |slug: &str| rows.clone().filter(col(self.to.name()).eq(slug.to_owned())).exists();
         if !taken(&slug).await? {
             return Ok(slug);
@@ -295,7 +292,7 @@ where
 
         // One query finds the highest number, so that the thousandth row with a title doesn't need
         // a thousand queries.
-        let separator = self.separator_or_default();
+        let separator = &rules.separator;
         let numbered: Vec<T> = rows
             .clone()
             .filter(col(self.to.name()).like(format!("{slug}{separator}%")))
@@ -303,17 +300,31 @@ where
             .await?;
         let mut next = numbered
             .iter()
-            .filter_map(|other| number_of(&other.slug_text(), &slug, &separator))
+            .filter_map(|other| number_of(&other.slug_text(), &slug, separator))
             .max()
             .map_or(2, |number| number + 1);
         loop {
             let number = format!("{separator}{next}");
-            let candidate = shorten(&slug, &separator, self.max_length_or_default() - number.len()) + &number;
+            let candidate = shorten(&slug, separator, rules.max_length - number.len()) + &number;
             if !taken(&candidate).await? {
                 return Ok(candidate);
             }
             next += 1;
         }
+    }
+}
+
+/// The settings with the options of one model, for one operation.
+struct Rules {
+    settings: Arc<Settings>,
+    style: Style,
+    separator: String,
+    max_length: usize,
+}
+
+impl Rules {
+    fn slug(&self, text: &str) -> String {
+        self.settings.slug(text, self.style, &self.separator, self.max_length)
     }
 }
 
