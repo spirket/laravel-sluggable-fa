@@ -543,9 +543,12 @@ for (const id of Object.keys(languages)) {
   const text = languages[id];
   const root = id === "en" ? docs : path.join(docs, id);
   const pages = pagesOf(id);
+  // A Latin word in a Persian line is written between two left-to-right marks. Beside a dot or a dash a browser
+  // doesn't obey them, so in a page they become an element that keeps the word's own order.
+  const isolate = (html) => html.replace(/(<(script|style|title)\b[\s\S]*?<\/\2>)|(<[^>]*>)|\u200e([^\u200e<>]{1,40})\u200e/g, (all, block, name, tag, word) => block ?? tag ?? `<bdi dir="ltr">${word}</bdi>`);
   const write = (file, content) => {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    fs.writeFileSync(path.join(root, file), content);
+    fs.writeFileSync(path.join(root, file), file.endsWith(".html") ? isolate(content) : content);
   };
   const list = pages.map((page) => `- [${text.titles[page.id]}](${text.url}${page.id}/index.md): ${page.summary}`).join("\n");
 

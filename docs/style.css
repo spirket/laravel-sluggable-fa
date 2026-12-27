@@ -535,3 +535,12 @@ code[dir="rtl"] { font-size: 1em; }
   .home.opened > aside { display: block; overflow-y: auto; }
   .home > aside strong { margin-block-start: .25rem; }
 }
+
+/* Fourth look. Code wraps on a narrow screen so that no part of a line is hidden, and a comma stays beside the name before it. */
+.text :is(p, li) > code { display: inline; max-inline-size: none; overflow-x: visible; vertical-align: baseline; }
+@media (max-width: 40rem) {
+  .text :is(p, li) > code { white-space: normal; overflow-wrap: anywhere; }
+  .code:not(.prompt) pre { white-space: pre-wrap; overflow-wrap: anywhere; -webkit-mask-image: none; mask-image: none; }
+  .code:not(.prompt) pre code { white-space: inherit; }
+  .table:not(.names):has(th:nth-child(4)) td[data-label]:not([data-label=""])::before { content: attr(data-label); margin-inline-end: .3rem; color: var(--quiet); font-size: .75rem; }
+}
