@@ -270,13 +270,63 @@ return new SlugOptions(from: ['name', 'brand']);
 
 ### Duplicate slugs {#taken}
 
-If another row already has the slug, the package adds a number to the end: `-2`, then `-3`, and so on. It finds the highest number with one query:
+If another row already has the slug, the package adds a number to the end: `-2`, then `-3`, and so on:
 
 | Saved | Slug |
 | --- | --- |
 | First row with the title <span dir="rtl">قیمت طلا</span> | `قیمت-طلا` |
 | Second row with the same title | `قیمت-طلا-2` |
 | Third row | `قیمت-طلا-3` |
+
+The unique index answers every query, so a repeated title stays fast in a table with millions of rows. The first repeat needs two queries, and 100,000 rows with the same title need about 35. A title such as `iphone 15` doesn't change the numbers of `iphone`. If you delete a row, a later row can get its number.
+
+### Saving the same title at the same moment {#race}
+
+If two requests save the same title at the same moment, both can choose the same number. The unique index then stops the second one with an error. To save it too, try again with a new model, and the package chooses the next number:
+
+```go
+func createPost(ctx context.Context, title string) (Post, error) {
+	for attempt := 1; ; attempt++ {
+		post := Post{Title: title}
+		err := model.Create(ctx, &post)
+		if !db.IsUniqueViolation(err) || attempt == 5 {
+			return post, err
+		}
+		if err := task.Sleep(ctx, rand.N(100*time.Millisecond)); err != nil {
+			return post, err
+		}
+	}
+}
+```
+
+```rust
+use laravel::db::is_unique_violation;
+
+async fn create_post(title: &str) -> laravel::Result<Post> {
+    for _ in 1..5 {
+        match create!(Post { title: title.to_owned() }).await {
+            Err(error) if is_unique_violation(&error) => continue,
+            result => return result,
+        }
+    }
+
+    create!(Post { title: title.to_owned() }).await
+}
+```
+
+```php
+use Illuminate\Database\UniqueConstraintViolationException;
+
+$post = retry(
+    5,
+    fn () => Post::create(['title' => $title]),
+    fn () => random_int(10, 100), // milliseconds
+    fn ($error) => $error instanceof UniqueConstraintViolationException,
+);
+```
+
+> [!IMPORTANT]
+> Don't try again inside a transaction that is already open. PostgreSQL stops the whole transaction after an error, and MySQL may not see the other row in it. Put the transaction inside the part that runs again.
 
 ### Examples of the options {#examples}
 
@@ -679,7 +729,7 @@ Browsers show Persian links with their letters, but some apps copy them as `%D8%
 ### Special letters {#letters}
 
 - <span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both forms. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> don't change.
-- In the Persian style, the letters of other alphabets don't change. In Finglish, Laravel's own function converts them, and its result can differ a little between the three languages.
+- In the Persian style, the letters of other alphabets don't change. Latin letters with a mark, such as `é`, are the exception: Laravel's own function writes them plainly in both styles, and in Finglish it converts the other alphabets too. For rare letters, its result can differ a little between the three languages.
 
 ### Deleted rows {#deleted}
 
@@ -694,6 +744,14 @@ Go, Rust, and PHP make the same slugs, and their tests use the same titles. The 
 > The changes that your application needs for each new version.
 
 The [changelog](https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md) has every change. No version until now needs a change in your code.
+
+### Upgrading to the next version {#next}
+
+Slugs that are already saved don't change. New slugs can be different in these cases:
+
+- The number of a repeated title is the first free one that the package finds, and not always one more than the highest. A second `iphone` beside `iphone-15` becomes `iphone-2`, and the number of a deleted row can be used again.
+- With `OnUpdate`, a number that is part of the old title goes with it: <span dir="rtl">گزارش 1404</span> that becomes <span dir="rtl">گزارش</span> gets the slug `گزارش`.
+- **Rust:** letters such as `Ə` stay letters. They became marks such as `@` before.
 
 ### Upgrading to 0.2.1 {#to-two-one}
 

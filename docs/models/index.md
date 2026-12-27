@@ -198,13 +198,63 @@ return new SlugOptions(from: ['name', 'brand']);
 
 ## Duplicate slugs
 
-If another row already has the slug, the package adds a number to the end: `-2`, then `-3`, and so on. It finds the highest number with one query:
+If another row already has the slug, the package adds a number to the end: `-2`, then `-3`, and so on:
 
 | Saved | Slug |
 | --- | --- |
 | First row with the title <span dir="rtl">قیمت طلا</span> | `قیمت-طلا` |
 | Second row with the same title | `قیمت-طلا-2` |
 | Third row | `قیمت-طلا-3` |
+
+The unique index answers every query, so a repeated title stays fast in a table with millions of rows. The first repeat needs two queries, and 100,000 rows with the same title need about 35. A title such as `iphone 15` doesn't change the numbers of `iphone`. If you delete a row, a later row can get its number.
+
+## Saving the same title at the same moment
+
+If two requests save the same title at the same moment, both can choose the same number. The unique index then stops the second one with an error. To save it too, try again with a new model, and the package chooses the next number:
+
+```go
+func createPost(ctx context.Context, title string) (Post, error) {
+	for attempt := 1; ; attempt++ {
+		post := Post{Title: title}
+		err := model.Create(ctx, &post)
+		if !db.IsUniqueViolation(err) || attempt == 5 {
+			return post, err
+		}
+		if err := task.Sleep(ctx, rand.N(100*time.Millisecond)); err != nil {
+			return post, err
+		}
+	}
+}
+```
+
+```rust
+use laravel::db::is_unique_violation;
+
+async fn create_post(title: &str) -> laravel::Result<Post> {
+    for _ in 1..5 {
+        match create!(Post { title: title.to_owned() }).await {
+            Err(error) if is_unique_violation(&error) => continue,
+            result => return result,
+        }
+    }
+
+    create!(Post { title: title.to_owned() }).await
+}
+```
+
+```php
+use Illuminate\Database\UniqueConstraintViolationException;
+
+$post = retry(
+    5,
+    fn () => Post::create(['title' => $title]),
+    fn () => random_int(10, 100), // milliseconds
+    fn ($error) => $error instanceof UniqueConstraintViolationException,
+);
+```
+
+> [!IMPORTANT]
+> Don't try again inside a transaction that is already open. PostgreSQL stops the whole transaction after an error, and MySQL may not see the other row in it. Put the transaction inside the part that runs again.
 
 ## Examples of the options
 

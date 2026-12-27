@@ -87,7 +87,15 @@ pub fn split(text: &str) -> Vec<String> {
                 word.pop();
                 word.push(whole);
             }
-            Kind::Stays(c) if is_latin(c) => word.push_str(&c.to_string().ascii().to_lowercase()),
+            Kind::Stays(c) if is_latin(c) => {
+                // Some letters, such as ə, have only a punctuation mark there, so they stay.
+                let plain = c.to_string().ascii().to_lowercase();
+                if !plain.is_empty() && plain.chars().all(|c| c.is_ascii_alphanumeric()) {
+                    word.push_str(&plain);
+                } else {
+                    word.extend(c.to_lowercase());
+                }
+            }
             Kind::Stays(c) => word.extend(c.to_lowercase()),
         }
     }

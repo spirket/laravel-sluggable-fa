@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use laravel::config::{Config, Env, Section};
@@ -61,7 +61,7 @@ type Resolver = Arc<dyn Fn(&mut SluggableConfig) + Send + Sync>;
 /// The function of [`settings_using`], if any.
 static RESOLVER: RwLock<Option<Resolver>> = RwLock::new(None);
 
-/// What the resolver's last answer became, or `None` when it couldn't be used. It is used again only
+/// What an answer of the resolver became, or `None` when it couldn't be used. It is used again only
 /// for an equal answer, to save reading its words again.
 struct Resolved {
     base: Arc<Configured>,
@@ -69,7 +69,12 @@ struct Resolved {
     settings: Option<Arc<Settings>>,
 }
 
-static RESOLVED: RwLock<Option<Resolved>> = RwLock::new(None);
+/// The last answers, the newest first. There are several, because the tenants of an application take
+/// turns.
+static RESOLVED: RwLock<VecDeque<Resolved>> = RwLock::new(VecDeque::new());
+
+/// The most answers in [`RESOLVED`].
+const KEPT: usize = 16;
 
 /// Asks the application for the settings, such as those that an admin changes in a panel:
 ///
@@ -111,9 +116,12 @@ pub fn settings() -> Arc<Settings> {
     let mut asked = base.config.clone();
     change(&mut asked);
     let mut seen = false;
-    if let Some(last) = &*RESOLVED.read().unwrap_or_else(PoisonError::into_inner)
-        && Arc::ptr_eq(&last.base, &base)
-        && last.asked == asked
+    let same = |known: &&Resolved| Arc::ptr_eq(&known.base, &base) && known.asked == asked;
+    if let Some(last) = RESOLVED
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .find(same)
     {
         if let Some(settings) = &last.settings {
             return Arc::clone(settings);
@@ -141,7 +149,11 @@ pub fn settings() -> Arc<Settings> {
         }
     };
     let used = Arc::clone(settings.as_ref().unwrap_or(&base.settings));
-    *RESOLVED.write().unwrap_or_else(PoisonError::into_inner) = Some(Resolved { base, asked, settings });
+    if !seen {
+        let mut resolved = RESOLVED.write().unwrap_or_else(PoisonError::into_inner);
+        resolved.truncate(KEPT - 1);
+        resolved.push_front(Resolved { base, asked, settings });
+    }
 
     used
 }

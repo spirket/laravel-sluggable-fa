@@ -2,11 +2,14 @@
 
 namespace Negahi\Sluggable\Tests;
 
+use Illuminate\Container\Container;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use Negahi\Sluggable\Answers;
+use Negahi\Sluggable\Settings;
 use Negahi\Sluggable\Slug;
 use Negahi\Sluggable\Tests\Models\Post;
 use Negahi\Sluggable\Tests\Models\Product;
@@ -97,7 +100,43 @@ final class ModelsTest extends TestCase
 
         DB::enableQueryLog();
         self::add($title);
-        $this->assertCount(4, DB::getQueryLog()); // not one for each row
+        $this->assertLessThan(20, count(DB::getQueryLog())); // not one for each row
+    }
+
+    /** A number that belongs to another title isn't one of the package's. */
+    public function test_a_number_in_a_title(): void
+    {
+        foreach ([
+            ['iphone', 'iphone'], ['iphone 15', 'iphone-15'], ['iphone', 'iphone-2'], ['iphone', 'iphone-3'],
+            ['طلا', 'طلا'], ['طلا ۲', 'طلا-2'], ['طلا 999999999', 'طلا-999999999'], ['طلا', 'طلا-3'], ['طلا', 'طلا-4'],
+        ] as [$title, $slug]) {
+            $this->assertSame($slug, self::add($title)->slug);
+        }
+    }
+
+    /** A title that many others start with must not read them. */
+    public function test_a_repeated_title_reads_no_other_slugs(): void
+    {
+        self::add('گوشی');
+        self::add('گوشی سامسونگ');
+        DB::enableQueryLog();
+        $this->assertSame('گوشی-2', self::add('گوشی')->slug);
+        foreach (DB::getQueryLog() as $query) {
+            $this->assertStringNotContainsStringIgnoringCase('like', $query['query']);
+        }
+        $this->assertCount(3, DB::getQueryLog());
+    }
+
+    public function test_many_rows_with_persian_digits(): void
+    {
+        Slug::settingsUsing(static fn (): array => ['persian_digits' => true]);
+        for ($number = 1; $number <= 40; $number++) {
+            self::add("قسمت $number");
+        }
+        $this->assertSame('قسمت', self::add('قسمت')->slug);
+        DB::enableQueryLog();
+        self::add('قسمت');
+        $this->assertLessThan(20, count(DB::getQueryLog()));
     }
 
     public function test_a_deleted_row_keeps_its_slug(): void
@@ -148,6 +187,12 @@ final class ModelsTest extends TestCase
         $phone->update(['name' => 'کیف', 'link' => 'طلا']);
         $this->assertSame('tala', $phone->link);
 
+        // The number of a name isn't the package's, so it goes with the name.
+        $year = $create(1, 'گزارش 1404', null);
+        $this->assertSame('gazarsh-1404', $year->link);
+        $year->update(['name' => 'گزارش']);
+        $this->assertSame('gazarsh', $year->link);
+
         $long = 'abcdefghijklmnopqrstuvwxyz';
         $this->assertSame('abcdefghijklmnopqrst', $create(1, $long, null)->link);
         $this->assertSame('abcdefghijklmnopqr-2', $create(1, $long, null)->link);
@@ -182,5 +227,37 @@ final class ModelsTest extends TestCase
         $this->get('/posts')->assertSee('قیمت_طلا قیمت_طلا_2');
         $this->get('/posts')->assertSee('قیمت-طلا قیمت-طلا-2');
         $this->assertSame(2, $asked);
+    }
+
+    /** Octane gives each request a copy of the application, with its own configuration. */
+    public function test_the_configuration_is_the_one_of_the_request(): void
+    {
+        $first = $this->app;
+        $request = clone $first;
+        $request->instance('config', clone $first->make('config'));
+        $request->make('config')->set('sluggable-fa.style', 'finglish');
+        Container::setInstance($request);
+        try {
+            $this->assertSame('gheymat-tala', Slug::make('قیمت طلا'));
+        } finally {
+            Container::setInstance($first);
+        }
+        $this->assertSame('قیمت-طلا', Slug::make('قیمت طلا'));
+    }
+
+    public function test_the_settings_of_a_few_tenants_are_read_once(): void
+    {
+        $tenant = 0;
+        Slug::settingsUsing(static function () use (&$tenant): array {
+            return ['words' => ['راحت' => "rahat$tenant"]];
+        });
+        $settings = [];
+        foreach ([0, 1, 0, 1] as $tenant) {
+            Answers::forget();
+            $settings[] = Settings::current();
+            $this->assertSame("rahat$tenant", Slug::finglish('راحت'));
+        }
+        $this->assertSame($settings[0], $settings[2]);
+        $this->assertSame($settings[1], $settings[3]);
     }
 }

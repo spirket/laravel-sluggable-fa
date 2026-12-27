@@ -41,6 +41,8 @@ numbers!(i16 i32 i64 u16 u32 u64);
 enum Values<'a, M> {
     New(&'a Draft<M>),
     Changed(&'a M),
+    /// The columns before the update.
+    Stored(&'a Changes<M>),
 }
 
 impl<M> Values<'_, M> {
@@ -48,6 +50,7 @@ impl<M> Values<'_, M> {
         match self {
             Self::New(draft) => draft.get(column),
             Self::Changed(model) => Some(column.get(model)),
+            Self::Stored(changes) => Some(changes.old(column)),
         }
     }
 }
@@ -202,7 +205,14 @@ where
             let values = Values::Changed(model);
             let rules = self.rules()?;
             let slug = self.make(&rules, by_hand, &values)?;
-            if by_hand.is_empty() && (stored == slug || rules.number_of(&stored, &slug).is_some()) {
+            // گزارش-1404 has a number after گزارش too, but from its own title.
+            let numbered = || {
+                rules.is_numbered(&stored, &slug)
+                    && self
+                        .make(&rules, "", &Values::Stored(changes))
+                        .is_ok_and(|old| old == slug)
+            };
+            if by_hand.is_empty() && (stored == slug || numbered()) {
                 *self.to.__get_mut(model) = T::from(stored);
                 return Ok(());
             }
@@ -290,38 +300,25 @@ where
             return Ok(slug);
         }
 
-        // One query finds the highest number, so that the thousandth row with a title doesn't need
-        // a thousand queries. A long slug is shorter before a longer number, so what the slugs start
-        // with leaves room for any number.
-        let separator = &rules.separator;
-        let room = rules.max_length.saturating_sub(separator.len() + MAX_DIGITS).max(1);
-        let start = if slug.chars().count() > room {
-            shorten(&slug, separator, room)
-        } else {
-            format!("{slug}{separator}")
-        };
-        let numbered: Vec<T> = rows
-            .clone()
-            .filter(col(self.to.name()).like(format!("{start}%")))
-            .pluck(self.to)
-            .await?;
-        let mut next = numbered
-            .iter()
-            .filter_map(|other| rules.number_of(&other.slug_text(), &slug))
-            .max()
-            .map_or(2, |number| number + 1);
-        loop {
-            let candidate = rules.with_number(&slug, next);
-            if !taken(&candidate).await? {
-                return Ok(candidate);
-            }
-            next += 1;
+        // Doubling the number until one is free, and then halving the distance to the last one that
+        // is taken, needs about 30 queries for 100,000 rows with one title. The unique index answers
+        // each of them, which it can't do for a LIKE in every collation.
+        let (mut last, mut free) = (1, 2);
+        while taken(&rules.with_number(&slug, free)).await? {
+            (last, free) = (free, free * 2);
         }
+        while free - last > 1 {
+            let middle = last.midpoint(free);
+            if taken(&rules.with_number(&slug, middle)).await? {
+                last = middle;
+            } else {
+                free = middle;
+            }
+        }
+
+        Ok(rules.with_number(&slug, free))
     }
 }
-
-/// The most digits of a number that [`Rules::number_of`] reads.
-const MAX_DIGITS: usize = 9;
 
 /// The settings with the options of one model, for one operation.
 struct Rules {
@@ -337,17 +334,16 @@ impl Rules {
     }
 
     /// Returns a text with a number after it, cut to leave room for the number.
-    fn with_number(&self, text: &str, number: u32) -> String {
+    fn with_number(&self, text: &str, number: u64) -> String {
         let end = format!("{}{number}", self.separator);
 
-        shorten(text, &self.separator, self.max_length - end.len()) + &end
+        shorten(text, &self.separator, self.max_length.saturating_sub(end.len())) + &end
     }
 
-    /// Returns the number with which [`with_number`](Self::with_number) makes a slug of a text.
-    fn number_of(&self, slug: &str, text: &str) -> Option<u32> {
-        let (_, number) = slug.rsplit_once(&self.separator)?;
-        let number = number.parse().ok().filter(|_| number.len() <= MAX_DIGITS)?;
-
-        (number > 1 && self.with_number(text, number) == slug).then_some(number)
+    /// Returns whether [`with_number`](Self::with_number) makes a slug of a text.
+    fn is_numbered(&self, slug: &str, text: &str) -> bool {
+        slug.rsplit_once(&self.separator)
+            .and_then(|(_, number)| number.parse().ok())
+            .is_some_and(|number| number > 1 && self.with_number(text, number) == slug)
     }
 }
