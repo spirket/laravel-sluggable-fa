@@ -480,11 +480,34 @@ th { color: var(--text); font-size: .875rem; font-weight: 500; }
   :not(.ticks) > .table:has(th:nth-child(4)):not(:has(th:nth-child(4):last-child:empty)) td code { white-space: nowrap; }
   /* What a service has is a mark. What it hasn't is left out, so a row reads at a glance. */
   .ticks td.no { display: none; }
-  /* The copy button has a line of its own, so it never covers code. */
-  .code:not(.prompt) pre:not([data-file]) { padding-block-start: 2.9rem; }
   .works li .letter { inline-size: 2.25rem; block-size: 2.25rem; }
 }
 @media (max-width: 30rem) {
   .index > div { grid-template-columns: 1fr; }
   .code pre { font-size: .8125rem; }
+}
+
+/* Code keeps clear of the copy button, and on a phone a line that runs on fades at the edge. */
+.code pre { padding-right: 3.25rem; }
+pre[data-file]::before { left: -1.15rem; margin-right: -3.25rem; }
+.copy { right: 0; inline-size: 3rem; }
+.code:not(:has(pre[data-file])) .copy::before { content: ""; position: absolute; inset-block: 0; right: 100%; inline-size: 1.25rem; background: linear-gradient(to right, transparent, var(--panel)); pointer-events: none; }
+.code:has(pre[data-file]) .copy { inset-block-start: .05rem; background: none; }
+.text :not(pre) > code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (min-width: 40.0625rem) { .text :is(p, li) > code { white-space: nowrap; } }
+.outcome { margin-block-start: 1.1rem; }
+.works li em { font-size: .6875rem; white-space: nowrap; }
+@media (max-width: 40rem) {
+  .code:not(.prompt) pre { mask-image: linear-gradient(to right, #000 calc(100% - 3.25rem), transparent calc(100% - .4rem)); }
+  footer span { flex-basis: 100%; }
+  /* A wide table of services is a list on a phone: each row is the service, then every cell with the name of its column. */
+  .names:has(th:nth-child(4)):not(:has(th:nth-child(4):last-child:empty)) > table { min-inline-size: 0; }
+  .names:has(th:nth-child(4)) thead { display: none; }
+  .names:has(th:nth-child(4)) :is(table, tbody, tr, td, tbody th) { display: block; }
+  .names:has(th:nth-child(4)) tr { padding-block: .85rem; border-block-end: 1px solid var(--line); }
+  .names:has(th:nth-child(4)) :is(td, tbody th) { padding: .15rem 0; border: 0; }
+  .names:has(th:nth-child(4)) tbody th { margin-block-end: .35rem; }
+  .names:has(th:nth-child(4)) td:empty { display: none; }
+  .names:has(th:nth-child(4)) td[data-label]:not([data-label=""])::before { content: attr(data-label); margin-inline-end: .5rem; color: var(--quiet); font-size: .8125rem; }
+  .names:has(th:nth-child(4)) td code { white-space: normal !important; }
 }
