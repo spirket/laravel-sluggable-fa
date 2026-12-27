@@ -1,18 +1,20 @@
-# Settings of Laravel Sluggable FA
+# Configure Laravel Sluggable FA
 
-Choose the style, the separator, and the length for the whole application.
+Choose the style, the separator, and the length of slugs for the whole application.
 
-## Environment
+## Environment variables
 
-| Variable | Unless set | |
+The package works without any configuration. To change a default, set its variable in `.env`:
+
+| Variable | Default | Description |
 | --- | --- | --- |
-| `SLUG_STYLE` | `persian` | `persian` or `finglish` |
-| `SLUG_SEPARATOR` | `-` | `-` or `_` |
-| `SLUG_MAX_LENGTH` | `200` | The most characters, with the number |
+| `SLUG_STYLE` | `persian` | The style of the slug: `persian` or `finglish` |
+| `SLUG_SEPARATOR` | `-` | The separator between words: `-` or `_` |
+| `SLUG_MAX_LENGTH` | `200` | The largest number of characters, including the number at the end |
 
-## In code
+## Configuration in code
 
-Two more are set in code: Persian digits, and your own Finglish words. In PHP, this command makes the file: `php artisan vendor:publish --tag=sluggable-fa-config`.
+Two settings are only in code: Persian digits, and your own Finglish words. In PHP, first publish the configuration file with `php artisan vendor:publish --tag=sluggable-fa-config`:
 
 ```go
 // bootstrap/app.go
@@ -54,9 +56,9 @@ return [
 
 A Finglish slug always has Latin digits.
 
-## From a panel
+## Settings from your database
 
-When an admin changes the settings in a panel, give the package a function that returns them. It is optional, and the settings above are the fallback:
+To let an admin change the settings in a panel, give the package a function that returns them. The settings above are then the fallback:
 
 ```go
 // What the panel saved. The application fills it when it starts, and after each change.
@@ -95,22 +97,25 @@ use Negahi\Sluggable\Slug;
 Slug::settingsUsing(fn () => Setting::firstWhere('name', 'slugs')?->value);
 ```
 
-The package asks the function again and again, so a change applies without a restart of the server, Octane, or a queue worker:
+A change applies without a restart of the server, Octane, or a queue worker:
 
-- **PHP:** once in each request and each queue job, when a slug first needs the settings. The function can read the database, which costs one query. A change applies to the next request or job. A command of yours that never ends calls `app()->forgetScopedInstances()` in its loop.
-- **Go and Rust:** for each slug that is made or found, so a change applies at once. The function reads what the application keeps in memory, as above, and can't make slugs itself.
+- **PHP:** the package calls the function once in each request and each queue job, when a slug first needs the settings. The function may read the database, which costs one query. A change applies to the next request or job. In a command that never ends, call `app()->forgetScopedInstances()` in the loop.
+- **Go and Rust:** the package calls the function for each slug that it makes or finds, so a change applies at once. The function must read the settings from memory, as in the example, and must not make slugs.
 
-Slugs that are already saved stay as they are.
+A setting that is missing, `null`, an empty string, or a length of 0 comes from the fallback. An empty list of words is a value.
 
-A setting that is missing, `null`, an empty text, or a length of 0 comes from the fallback. An empty list of words is used as it is.
+> [!NOTE]
+> A change of the settings doesn't change the slugs that are already saved.
 
-## A wrong setting
+## Invalid settings
 
-The application doesn't start with a setting that can't be used, and the error names it: a style other than `persian` and `finglish`, a separator other than `-` and `_`, or a length under 10. When [your function](#panel) returns such a setting, the error goes to the log, and the fallback replaces the whole answer.
+If a setting is invalid, the application doesn't start, and the error has the name of the setting. A setting is invalid if the style isn't `persian` or `finglish`, the separator isn't `-` or `_`, or the length is less than 10.
 
-## Outside a Laravel application
+If [your function](#panel) returns an invalid setting, the error goes to the log, and the package uses the fallback for all the settings.
 
-A command line program or a script that doesn't install the package can set the same settings once, when it starts:
+## Use outside a Laravel application
+
+In Go and Rust, a program that isn't a Laravel application may set the same settings once, when it starts:
 
 ```go
 err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: 80})

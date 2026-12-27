@@ -1,10 +1,10 @@
 # Find a model by its Persian slug
 
-A link that someone typed with an Arabic keyboard finds its page too.
+Find the page of a link, even if someone typed the link with an Arabic keyboard.
 
-## By its slug
+## Finding by slug
 
-The text is cleaned in the same way as a title, so <span dir="rtl">كتاب-هاي-تاريخي</span> finds the row whose slug is <span dir="rtl">کتاب-های-تاریخی</span>.
+The package cleans the text in the same way as a title. For example, <span dir="rtl">كتاب-هاي-تاريخي</span> finds the row whose slug is <span dir="rtl">کتاب-های-تاریخی</span>:
 
 ```go
 post, err := slug.Find[Post](ctx, text)
@@ -18,9 +18,9 @@ let post = Post::slugs().find(&text).await?;
 $post = Post::findBySlug($text);
 ```
 
-## With a scope
+## Finding in a scope
 
-With a scope, limit the rows as well, or a slug of another shop can be found:
+If you use a scope, limit the query to it. Otherwise, you can get a row of another shop:
 
 ```go
 post, err := slug.Find[Post](ctx, text, func(query *model.Builder[Post]) *model.Builder[Post] {
@@ -39,11 +39,11 @@ $product = Product::findBySlug($text, Product::where('shop_id', $shop->id));
 
 ## When nothing is found
 
-A text without any letter or digit finds nothing, and neither does a slug that no row has.
+If no row has the slug, or if the text has no letter or digit, you get this result:
 
-|  | Nothing found |
+| Language | Result |
 | --- | --- |
-| **Go** | an error that is a `*db.NotFoundError`, as `model.Find` returns |
+| **Go** | An error of type `*db.NotFoundError`, as from `model.Find` |
 | **Rust** | `None` |
 | **PHP** | `null` |
 

@@ -615,6 +615,9 @@ th { font-size: .9375rem; }
   .docs .ticks .table tr { padding-inline: 0; }
 }
 
+/* A cell with several services lists them beside each other. */
+.names .group { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; }
+
 /* What a reader must not miss: a note, or a warning when money or data is at stake. */
 .callout { margin-block: 1.5rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-inline-start: 3px solid var(--tone); border-radius: 10px; background: color-mix(in srgb, var(--tone) 7%, var(--page)); }
 .callout.note { --tone: light-dark(#2f6fb3, #7fb4ea); }
@@ -628,6 +631,8 @@ th { font-size: .9375rem; }
 .help a { display: inline-flex; align-items: center; min-block-size: 2.25rem; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .3em; }
 .help a:hover { color: var(--ink); text-decoration-color: var(--lamp); }
 .docs .steps { margin-block-start: 1.25rem; }
+/* Vazirmatn looks smaller than the code around it. */
+pre bdi { font-size: 1.08em; }
 @media print {
   .bar, aside, .side, .steps, .help, .jump, .copy, .code .head, footer { display: none !important; }
   .columns { display: block; }

@@ -1,14 +1,14 @@
 # Finglish slugs from Persian text
 
-Finglish slugs are short in messages. Only the words in the list are sure to be right.
+Write Persian slugs with Latin letters, and add the correct spelling of your own words.
 
-## How sure it is
+## Accuracy
 
-Persian doesn't write its short vowels, so no program can spell every word correctly. Words in [words.json](https://github.com/spirket/laravel-sluggable-fa/blob/main/words.json), about 250 common ones, are right. The others are a guess: <span dir="rtl">راحت</span> becomes `raht`.
+Persian text doesn't have the short vowels, so no program can spell every word correctly. The package has a list of about 250 common words in [words.json](https://github.com/spirket/laravel-sluggable-fa/blob/main/words.json), and spells these correctly. The spelling of any other word is a guess. For example, <span dir="rtl">راحت</span> becomes `raht`.
 
-## Your own words
+## Adding your own words
 
-Add the names that matter to you, such as brands. A key can have several words, and an Arabic keyboard's letters in a key are the same as the Persian ones.
+Add the words that are important to you, such as the names of brands. A key may have several words, and you may type it with a Persian or an Arabic keyboard:
 
 ```go
 // bootstrap/app.go
@@ -43,5 +43,5 @@ return [
 | --- | --- | --- |
 | <span dir="rtl">خرید راحت از دیجی‌کالا</span> | `kharid-raht-az-diji-kala` | `kharid-rahat-az-digikala` |
 
-A new word changes only the slugs that are made after it. A word or a spelling without any letter or digit is an error when the application starts.
+A new word affects only the slugs that you make after you add it. If a word or its spelling has no letter or digit, the application doesn't start.
 

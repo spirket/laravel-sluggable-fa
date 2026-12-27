@@ -1,6 +1,6 @@
 # Laravel Sluggable FA: Persian slugs for PHP, Golang, and Rust
 
-URL slugs from Persian (Farsi) text for [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
+Laravel Sluggable FA makes URL slugs from Persian (Farsi) text and keeps them unique for each model. It works with [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
 
 | Title | Persian style | Finglish style |
 | --- | --- | --- |
@@ -8,13 +8,15 @@ URL slugs from Persian (Farsi) text for [Laravel Go](https://github.com/laravel/
 | <span dir="rtl">قیمت طلا در ۱۴۰۵</span> | `قیمت-طلا-در-1405` | `gheymat-tala-dar-1405` |
 | <span dir="rtl">خانۀ ما، شهرِ ما؟</span> | `خانه-ما-شهر-ما` | `khane-ma-shahr-ma` |
 
-- **One slug for every keyboard.** Arabic <span dir="rtl">ي</span> and <span dir="rtl">ك</span>, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug.
-- **Persian letters or Finglish**, with a list of about 250 common words that you can add to.
-- **Unique slugs**, with `-2`, `-3`, and so on, checked by the database's own rules.
-- **Links stay the same** when a title changes, unless you ask for a new slug.
-- **The same slugs in all three languages**, tested on the same titles.
+- **One slug for every keyboard:** Arabic <span dir="rtl">ي</span> and <span dir="rtl">ك</span>, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug.
+- **Persian letters or Finglish:** the package has a list of about 250 common words, and you may add your own.
+- **Unique slugs:** a duplicate slug gets `-2`, `-3`, and so on. The database decides whether two slugs are equal.
+- **Stable links:** the slug doesn't change when the title changes, unless you ask for it.
+- **Same results in three languages:** the tests of Go, Rust, and PHP use the same titles.
 
-## Install
+## Installation
+
+Install the package in your application:
 
 | | |
 | --- | --- |
@@ -22,11 +24,14 @@ URL slugs from Persian (Farsi) text for [Laravel Go](https://github.com/laravel/
 | **Rust** | `cargo add laravel-sluggable-fa` |
 | **PHP** | `composer require spirket/laravel-sluggable-fa` |
 
-In Go, add `slug.New()` to `laravel.Options.Packages`. In Rust, add `SluggableServiceProvider` to the application's providers. Laravel for PHP finds the package by itself.
+In Go, add `slug.New()` to `laravel.Options.Packages`. In Rust, add `SluggableServiceProvider` to the application's providers. In PHP, Laravel discovers the package, and nothing else is needed.
 
 ## Models
 
-Give the slug's column a unique index. Two requests that save the same title at the same moment can pick the same slug, and only the index stops the second one.
+Tell the model which column the slug is made from. The package then makes the slug when you create the model.
+
+> [!WARNING]
+> Always add a unique index to the column of the slug. Two requests that save the same title at the same moment can get the same slug, and only the index stops the second one.
 
 **Go**
 
@@ -96,21 +101,22 @@ class Post extends Model
 }
 ```
 
-A slug that you set yourself is cleaned and made unique too. An empty one is made from the title. A title without any letter or digit isn't saved: the error is a 422 response.
+- If you set the slug yourself, the package cleans it and makes it unique. If you leave it empty, the package makes it from the title.
+- If the title has no letter or digit, the row isn't saved, and the error is a 422 response.
 
 ### Options
 
-| Go | Rust | PHP | |
+| Go | Rust | PHP | Description |
 | --- | --- | --- | --- |
 | `From` | `from` | `from` | The columns that the slug is made of, in order |
-| `To` | `new` | `to` | The slug's column. It is `slug` unless set, and Rust always names it |
-| `Scope` | `scope` | `scope` | Slugs are unique among the rows with the same value in this column, such as `shop_id` |
-| `OnUpdate` | `on_update` | `onUpdate` | Makes a new slug when the columns change. The old link then stops working |
+| `To` | `new` | `to` | The column of the slug. The default is `slug`, and in Rust you always name it |
+| `Scope` | `scope` | `scope` | Slugs are unique among the rows that have the same value in this column, such as `shop_id` |
+| `OnUpdate` | `on_update` | `onUpdate` | Makes a new slug when the columns change. The old link stops working |
 | `Style` | `style` | `style` | Persian or Finglish, for this model |
 | `Separator` | `separator` | `separator` | `-` or `_`, for this model |
-| `MaxLength` | `max_length` | `maxLength` | The most characters, for this model |
+| `MaxLength` | `max_length` | `maxLength` | The largest number of characters, for this model |
 
-An example of each option, with what the package saves:
+This table has an example of each option, with the slug that is saved:
 
 | Option | Saved | Slug |
 | --- | --- | --- |
@@ -122,11 +128,11 @@ An example of each option, with what the package saves:
 | `Separator` with `_` | قیمت طلا twice | `قیمت_طلا`, `قیمت_طلا_2` |
 | `MaxLength` with 20 | آموزش برنامه‌نویسی لاراول برای مبتدیان twice | `آموزش-برنامه-نویسی`, `آموزش-برنامه-نویسی-2` |
 
-The [guide](https://spirket.github.io/laravel-sluggable-fa/models/#examples) has the code of each one in Go, Rust, and PHP.
+The [guide](https://spirket.github.io/laravel-sluggable-fa/models/#examples) has the code of each example in Go, Rust, and PHP.
 
-## Find a model
+## Finding a model
 
-A link that someone typed with an Arabic keyboard finds its page too.
+The package cleans the text in the same way as a title, so a link that someone typed with an Arabic keyboard also finds its page.
 
 | | |
 | --- | --- |
@@ -134,31 +140,35 @@ A link that someone typed with an Arabic keyboard finds its page too.
 | **Rust** | `let post = Post::slugs().find(&text).await?;` |
 | **PHP** | `$post = Post::findBySlug($text);` |
 
-With a scope, limit the rows as well: `slug.Find` takes functions that change the query, `find_in` takes a query, and `findBySlug` takes one as its second argument.
+If you use a scope, limit the query to it: `slug.Find` takes functions that change the query, `find_in` takes a query, and `findBySlug` takes one as its second argument.
 
-## Text without a model
+## Slugs without a model
 
-| | Settings' style | Finglish |
+Make a slug from any text:
+
+| | Configured style | Finglish |
 | --- | --- | --- |
 | **Go** | `slug.Make(text)` | `slug.Finglish(text)` |
 | **Rust** | `slug(&text)` | `finglish(&text)` |
 | **PHP** | `Slug::make($text)` | `Slug::finglish($text)` |
 
-## Settings
+## Configuration
 
-| Variable | Unless set | |
+The package works without any configuration. To change a default, set its variable in `.env`:
+
+| Variable | Default | Description |
 | --- | --- | --- |
-| `SLUG_STYLE` | `persian` | `persian` or `finglish` |
-| `SLUG_SEPARATOR` | `-` | `-` or `_` |
-| `SLUG_MAX_LENGTH` | `200` | The most characters, with the number |
+| `SLUG_STYLE` | `persian` | The style of the slug: `persian` or `finglish` |
+| `SLUG_SEPARATOR` | `-` | The separator between words: `-` or `_` |
+| `SLUG_MAX_LENGTH` | `200` | The largest number of characters, including the number at the end |
 
-Two more are set in code, with `slug.New(func(cfg *slug.Config) { ... })` in Go, the `SluggableConfig` section in Rust, and `config/sluggable-fa.php` in PHP (`php artisan vendor:publish --tag=sluggable-fa-config`): Persian digits, and your own Finglish words.
+Two settings are only in code: Persian digits, and your own Finglish words. Set them with `slug.New(func(cfg *slug.Config) { ... })` in Go, the `SluggableConfig` section in Rust, and `config/sluggable-fa.php` in PHP (`php artisan vendor:publish --tag=sluggable-fa-config`).
 
-For settings that an admin changes in a panel, use `slug.SettingsUsing` in Go, `settings_using` in Rust, or `Slug::settingsUsing` in PHP. A change applies without a restart. [How it works](https://spirket.github.io/laravel-sluggable-fa/settings/#panel)
+To keep the settings in your database, so that an admin can change them without a restart, use `slug.SettingsUsing` in Go, `settings_using` in Rust, or `Slug::settingsUsing` in PHP. [More about settings](https://spirket.github.io/laravel-sluggable-fa/settings/#panel)
 
 ### Finglish
 
-Persian doesn't write its short vowels, so no program can spell every word correctly. Words in [words.json](words.json) are right, and the others are a guess: <span dir="rtl">راحت</span> becomes `raht`. Add the names that matter to you, such as brands. A key can have several words:
+Persian text doesn't have the short vowels, so no program can spell every word correctly. The words in [words.json](words.json) are correct, and the spelling of any other word is a guess. For example, <span dir="rtl">راحت</span> becomes `raht`. Add the words that are important to you, such as the names of brands. A key may have several words:
 
 ```go
 slug.New(func(cfg *slug.Config) {
@@ -166,14 +176,14 @@ slug.New(func(cfg *slug.Config) {
 })
 ```
 
-A new word changes only the slugs that are made after it.
+A new word affects only the slugs that you make after you add it.
 
-## Good to know
+## Limitations
 
-- Browsers show Persian links with their letters, but some apps copy them as `%D8%B7...`, which is about six characters for each letter. Choose Finglish when links must stay short in messages.
-- <span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> stay.
-- Letters of other alphabets stay in the Persian style. In Finglish they follow Laravel's own conversion, which can differ a little between the three languages.
-- In PHP, deleted rows of a model with `SoftDeletes` keep their slugs.
+- Browsers show Persian links with their letters, but some apps copy them as `%D8%B7...`, with about six characters for each letter. If your links must stay short in messages, use Finglish.
+- <span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both forms. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> don't change.
+- In the Persian style, the letters of other alphabets don't change. In Finglish, Laravel's own function converts them, and its result can differ a little between the three languages.
+- In PHP, if a model has `SoftDeletes`, its deleted rows keep their slugs.
 
 ## License
 

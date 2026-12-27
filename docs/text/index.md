@@ -1,8 +1,10 @@
 # Make a slug from Persian text
 
-Make a slug from any text, in the style of the settings or in Finglish.
+Make a slug from any text, in the style of your configuration or in Finglish.
 
-## One call
+## Making a slug
+
+One function makes a slug in the style of your [configuration](../settings/), and another one makes it in Finglish:
 
 ```go
 slug.Make("كتاب‌هاي تاريخي ۱۴۰۵")    // کتاب-های-تاریخی-1405
@@ -19,7 +21,9 @@ Slug::make('كتاب‌هاي تاريخي ۱۴۰۵');    // کتاب-های-ت�
 Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 ```
 
-## What a slug looks like
+## Examples
+
+These slugs are from the package:
 
 | Title | Persian style | Finglish style |
 | --- | --- | --- |
@@ -29,9 +33,9 @@ Slug::finglish('قیمت طلا در ۱۴۰۵'); // gheymat-tala-dar-1405
 
 Arabic <span dir="rtl">ي</span> and <span dir="rtl">ك</span>, half-spaces, vowel marks, and Persian or Arabic digits don't change a slug.
 
-## More titles
+## More examples
 
-These are from the tests that Go, Rust, and PHP share.
+These titles are from the tests that Go, Rust, and PHP share:
 
 | Title | Persian style | Finglish style |
 | --- | --- | --- |
@@ -44,5 +48,5 @@ These are from the tests that Go, Rust, and PHP share.
 
 ## Long titles
 
-A slug has at most 200 characters unless the settings say otherwise. It is cut after a whole word, and never in the middle of one when a shorter cut is possible.
+A slug has at most 200 characters, unless you change [`SLUG_MAX_LENGTH`](../settings/#environment). The package cuts a longer slug after a whole word. It cuts in the middle of a word only if the first word is longer than the limit.
 

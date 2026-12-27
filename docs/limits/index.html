@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Limits of Persian slugs, and the choices behind them | Laravel Sluggable FA</title>
-  <meta name="description" content="The limits of the package, and the choices behind them.">
+  <title>Limitations of Persian slugs | Laravel Sluggable FA</title>
+  <meta name="description" content="The limits of Persian slugs, and how the package handles special letters and deleted rows.">
   <meta name="author" content="Morteza Negahi">
   <link rel="canonical" href="https://spirket.github.io/laravel-sluggable-fa/limits/">
   <link rel="alternate" hreflang="en" href="https://spirket.github.io/laravel-sluggable-fa/limits/">
@@ -15,18 +15,18 @@
   <meta property="og:site_name" content="laravel-sluggable-fa">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fa_IR">
-  <meta property="og:title" content="Limits of Persian slugs, and the choices behind them | Laravel Sluggable FA">
-  <meta property="og:description" content="The limits of the package, and the choices behind them.">
+  <meta property="og:title" content="Limitations of Persian slugs | Laravel Sluggable FA">
+  <meta property="og:description" content="The limits of Persian slugs, and how the package handles special letters and deleted rows.">
   <meta property="og:url" content="https://spirket.github.io/laravel-sluggable-fa/limits/">
   <meta name="twitter:card" content="summary">
   <link rel="alternate" type="text/markdown" href="https://spirket.github.io/laravel-sluggable-fa/limits/index.md">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Limits of Persian slugs, and the choices behind them","description":"The limits of the package, and the choices behind them.","inLanguage":"en","url":"https://spirket.github.io/laravel-sluggable-fa/limits/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/"},{"@type":"ListItem","position":2,"name":"Limits of Persian slugs, and the choices behind them","item":"https://spirket.github.io/laravel-sluggable-fa/limits/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Limitations of Persian slugs","description":"The limits of Persian slugs, and how the package handles special letters and deleted rows.","inLanguage":"en","url":"https://spirket.github.io/laravel-sluggable-fa/limits/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/"},{"@type":"ListItem","position":2,"name":"Limitations of Persian slugs","item":"https://spirket.github.io/laravel-sluggable-fa/limits/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=73e800ec">
+  <link rel="stylesheet" href="../style.css?v=77688c4d">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=73e800ec" defer></script>
+  <script src="../site.js?v=77688c4d" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -51,38 +51,38 @@
     <aside id="menu">
       <p class="ways"><a class="all" href="https://spirket.github.io/packages/"><svg class="icon arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>All packages</a><a class="other" href="../fa/limits/" lang="fa" hreflang="fa"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#239f40" d="M0 0h24v5.4H0z"/><path fill="#fff" d="M0 5.4h24v5.2H0z"/><path fill="#da0000" d="M0 10.6h24V16H0z"/><circle cx="12" cy="8" r="1.5" fill="#da0000"/></svg>فارسی</a></p>
       <nav aria-label="Guide">
-        <strong>Get started</strong><ul><li><a href="../install/">Install</a></li><li><a href="../models/">Models</a></li></ul>
-        <strong>Use it</strong><ul><li><a href="../find/">Find a model</a></li><li><a href="../text/">Text without a model</a></li></ul>
-        <strong>Set it up</strong><ul><li><a href="../settings/">Settings</a></li><li><a href="../finglish/">Finglish</a></li></ul>
-        <strong>Reference</strong><ul><li><a href="../limits/" aria-current="page">Good to know</a></li></ul>
+        <strong>Get started</strong><ul><li><a href="../install/">Installation</a></li><li><a href="../models/">Models</a></li></ul>
+        <strong>Usage</strong><ul><li><a href="../find/">Finding a model</a></li><li><a href="../text/">Slugs without a model</a></li></ul>
+        <strong>Configuration</strong><ul><li><a href="../settings/">Configuration</a></li><li><a href="../finglish/">Finglish</a></li></ul>
+        <strong>Reference</strong><ul><li><a href="../limits/" aria-current="page">Limitations</a></li><li><a href="../upgrade/">Upgrading</a></li></ul>
       </nav>
     </aside>
     <main id="content">
       <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>Reference</span></p>
-      <h1>Limits of Persian slugs, and the choices behind them</h1>
-      <p class="lead">The limits of the package, and the choices behind them.</p>
-      <details class="jump"><summary>On this page</summary><ul><li><a href="#links">Persian links in other apps</a></li><li><a href="#letters">Letters</a></li><li><a href="#deleted">Deleted rows</a></li><li><a href="#same">The same in three languages</a></li></ul></details>
+      <h1>Limitations of Persian slugs</h1>
+      <p class="lead">The limits of Persian slugs, and how the package handles special letters and deleted rows.</p>
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#links">Persian links in other apps</a></li><li><a href="#letters">Special letters</a></li><li><a href="#deleted">Deleted rows</a></li><li><a href="#same">Same results in three languages</a></li></ul></details>
       <div class="text">
 <h2 id="links"><a href="#links">Persian links in other apps</a></h2>
-<p>Browsers show Persian links with their letters, but some apps copy them as <code dir="ltr">%D8%B7...</code>, which is about six characters for each letter. Choose Finglish when links must stay short in messages.</p>
-<h2 id="letters"><a href="#letters">Letters</a></h2>
+<p>Browsers show Persian links with their letters, but some apps copy them as <code dir="ltr">%D8%B7...</code>, with about six characters for each letter. If your links must stay short in messages, use Finglish.</p>
+<h2 id="letters"><a href="#letters">Special letters</a></h2>
 <ul>
-<li><span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> stay.</li>
-<li>Letters of other alphabets stay in the Persian style. In Finglish they follow Laravel&#39;s own conversion, which can differ a little between the three languages.</li>
+<li><span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both forms. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> don&#39;t change.</li>
+<li>In the Persian style, the letters of other alphabets don&#39;t change. In Finglish, Laravel&#39;s own function converts them, and its result can differ a little between the three languages.</li>
 </ul>
 <h2 id="deleted"><a href="#deleted">Deleted rows</a></h2>
-<p>In PHP, deleted rows of a model with <code dir="ltr">SoftDeletes</code> keep their slugs.</p>
-<h2 id="same"><a href="#same">The same in three languages</a></h2>
-<p>Go, Rust, and PHP make the same slugs, and they are tested on the same titles. The database decides whether two slugs are equal, never the code, because collations differ.</p>
+<p>In PHP, if a model has <code dir="ltr">SoftDeletes</code>, its deleted rows keep their slugs. A new row with the same title gets a number.</p>
+<h2 id="same"><a href="#same">Same results in three languages</a></h2>
+<p>Go, Rust, and PHP make the same slugs, and their tests use the same titles. The database decides whether two slugs are equal, because collations differ.</p>
 
       </div>
       <p class="help"><a href="https://github.com/spirket/laravel-sluggable-fa/edit/main/tools/docs/en.md">Edit this page</a><a href="https://github.com/spirket/laravel-sluggable-fa/issues/new?title=Docs%3A%20limits">Report a problem</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md">Changelog</a></p>
-      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../finglish/"><span>Previous</span><strong>Finglish</strong></a><span></span></nav>
+      <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../finglish/"><span>Previous</span><strong>Finglish</strong></a><a class="next" href="../upgrade/"><span>Next</span><strong>Upgrading</strong></a></nav>
       <footer><a class="family" href="https://spirket.github.io/">A Spirket package</a><span>Made by <a href="https://github.com/m-negahi" rel="author">Morteza Negahi</a></span><a href="https://spirket.github.io/packages/">All packages</a><a href="https://github.com/spirket/laravel-sluggable-fa">GitHub</a><a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/LICENSE">MIT</a></footer>
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#links">Persian links in other apps</a></li><li><a href="#letters">Letters</a></li><li><a href="#deleted">Deleted rows</a></li><li><a href="#same">The same in three languages</a></li></ul></nav>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#links">Persian links in other apps</a></li><li><a href="#letters">Special letters</a></li><li><a href="#deleted">Deleted rows</a></li><li><a href="#same">Same results in three languages</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>
