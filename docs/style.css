@@ -638,3 +638,6 @@ pre bdi { font-size: 1.08em; }
   .columns { display: block; }
   :root { color-scheme: light !important; }
 }
+
+/* Hidden words in a cell stay inside the scrolling table. */
+.table { position: relative; }
