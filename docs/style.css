@@ -404,3 +404,25 @@ code[dir="rtl"], pre bdi { font-family: Vazirmatn, system-ui, sans-serif; font-v
 /* The name of the file that a block of code belongs in */
 pre[data-file]::before { content: attr(data-file); display: block; position: sticky; left: 0; margin: -1.1rem -1.15rem 1rem; padding: .55rem 1.15rem; border-block-end: 1px solid var(--line); color: var(--quiet); font: 500 .8125rem/1.5 var(--code); }
 [data-code="go"] figure.code:has(pre.rust, pre.php):not(:has(pre.go)), [data-code="rust"] figure.code:has(pre.go, pre.php):not(:has(pre.rust)), [data-code="php"] figure.code:has(pre.go, pre.rust):not(:has(pre.php)) { display: none; }
+
+/* Day, as on spirket.github.io: light pages under a dark bar, with cards. The moon in the bar turns the night on. */
+:root { color-scheme: light; --page: light-dark(#ffffff, #000e12); --panel: light-dark(#f4f6f5, #05232a); --ink: light-dark(#062a31, #f6e3c5); --text: light-dark(#1b3a40, #c3d6d7); --quiet: light-dark(#4f666a, #a9c6c8); --line: light-dark(#e6ebea, #0a343c); --edge: light-dark(#d5dddc, #0b4c55); --shade: light-dark(rgb(6 42 49 / .14), rgb(0 0 0 / .5)); }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+.bar { color-scheme: dark; background: #000e12; border-block-end-color: #0a343c; color: var(--ink); }
+.bar .brand, .bar .name { color: var(--ink); }
+.bar .name:hover, .bar .brand:hover { color: var(--lamp); }
+.demo, .try, .works li, .inbox { box-shadow: 0 1px 2px var(--shade), 0 16px 32px -20px var(--shade); }
+.demo { border-color: var(--line); border-radius: 16px; background: var(--page); }
+.does ul { gap: 1rem; }
+.does li a { display: block; block-size: 100%; padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--page); box-shadow: 0 1px 2px var(--shade); transition: translate .2s, box-shadow .2s, border-color .2s; }
+.does li a:hover { translate: 0 -3px; border-color: var(--edge); box-shadow: 0 2px 4px var(--shade), 0 18px 32px -18px var(--shade); }
+.does a:hover strong { text-decoration: none; }
+.does strong { color: var(--ink); font-size: 1.125rem; }
+.does.works ul { gap: .75rem; }
+.works li { border-color: var(--line); border-radius: 12px; background: var(--page); }
+.does:not(.works), .index { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); border: 0; background: var(--panel); }
+.index > div > div { padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--page); }
+.index > div { gap: 1rem; }
+.only button { background: var(--page); }
+@media (prefers-reduced-motion: reduce) { .does li a { transition: none; } .does li a:hover { translate: none; } }
