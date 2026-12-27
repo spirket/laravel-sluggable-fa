@@ -209,7 +209,8 @@ function blocks(source) {
       tab: tab ?? (language in codes ? language : undefined),
       code,
     }));
-    const tabs = parts.every((part) => part.tab) && parts.length === Object.keys(codes).length;
+    // Two of the three languages are tabs too: the third one has nothing to add at that step.
+    const tabs = parts.length > 1 && parts.every((part) => part.tab) && new Set(parts.map((part) => part.tab)).size === parts.length;
     return (tabs ? [parts] : parts.map((part) => [part]))
       .map((members) => {
         found.push(members);
@@ -233,7 +234,7 @@ function figure(members, text) {
     const [file, rest] = named(code);
     return `<figure class="code prompt" dir="ltr"><pre tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>${copyButton(text)}</figure>`;
   }
-  const panels = Object.keys(codes).map((id) => {
+  const panels = Object.keys(codes).filter((id) => members.some((member) => member.tab === id)).map((id) => {
     const { language, code } = members.find((member) => member.tab === id);
     const [file, rest] = named(code);
     return `<pre class="${id}" tabindex="0"${file}><code>${highlight(rest, language)}</code></pre>`;

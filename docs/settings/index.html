@@ -23,10 +23,10 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Settings of Laravel Sluggable FA","description":"Choose the style, the separator, and the length for the whole application.","inLanguage":"en","url":"https://spirket.github.io/laravel-sluggable-fa/settings/","author":{"@type":"Person","@id":"https://github.com/m-negahi#person","name":"Morteza Negahi","alternateName":"مرتضی نگهی","url":"https://github.com/m-negahi"},"about":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#package"},"isPartOf":{"@id":"https://spirket.github.io/laravel-sluggable-fa/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"laravel-sluggable-fa","item":"https://spirket.github.io/laravel-sluggable-fa/"},{"@type":"ListItem","position":2,"name":"Settings of Laravel Sluggable FA","item":"https://spirket.github.io/laravel-sluggable-fa/settings/"}]}]}</script>
   <link rel="icon" href="../images/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../style.css?v=f6b2809f">
+  <link rel="stylesheet" href="../style.css?v=db6bb617">
   <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") ?? ""; const code = new URLSearchParams(location.search).get("code") ?? localStorage.getItem("code"); document.documentElement.dataset.code = ['rust','go','php'].includes(code) ? code : "rust"; } catch {}</script>
-  <script src="../site.js?v=f6b2809f" defer></script>
+  <script src="../site.js?v=db6bb617" defer></script>
 </head>
 <body class="docs" data-home="../">
   <a class="skip" href="#content">Skip to content</a>
@@ -127,10 +127,9 @@ Application::<span class="hljs-title function_ invoke__">configure</span>()
 <p>The application doesn&#39;t start with a setting that can&#39;t be used, and the error names it: a style other than <code dir="ltr">persian</code> and <code dir="ltr">finglish</code>, a separator other than <code dir="ltr">-</code> and <code dir="ltr">_</code>, or a length under 10.</p>
 <h2 id="outside"><a href="#outside">Outside a Laravel application</a></h2>
 <p>A command line program or a script that doesn&#39;t install the package can set the same settings once, when it starts:</p>
-<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr">err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: <span class="hljs-number">80</span>})</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
-<figure class="code prompt" dir="ltr"><pre tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_sluggable_fa::{SluggableConfig, configure};
+<figure class="code" dir="ltr"><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel_sluggable_fa::{SluggableConfig, configure};
 
-<span class="hljs-title function_ invoke__">configure</span>(SluggableConfig { style: <span class="hljs-string">&quot;finglish&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(), max_length: <span class="hljs-number">80</span>, ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>() })?;</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<span class="hljs-title function_ invoke__">configure</span>(SluggableConfig { style: <span class="hljs-string">&quot;finglish&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(), max_length: <span class="hljs-number">80</span>, ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>() })?;</code></pre><pre class="go" tabindex="0"><code dir="ltr">err := slug.Configure(slug.Config{Style: slug.Latin, MaxLength: <span class="hljs-number">80</span>})</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
 
       </div>
       <nav class="steps" aria-label="Previous / Next"><a class="previous" href="../text/"><span>Previous</span><strong>Text without a model</strong></a><a class="next" href="../finglish/"><span>Next</span><strong>Finglish</strong></a></nav>

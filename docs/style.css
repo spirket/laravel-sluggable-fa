@@ -403,3 +403,4 @@ code[dir="rtl"], pre bdi { font-family: Vazirmatn, system-ui, sans-serif; font-v
 
 /* The name of the file that a block of code belongs in */
 pre[data-file]::before { content: attr(data-file); display: block; position: sticky; left: 0; margin: -1.1rem -1.15rem 1rem; padding: .55rem 1.15rem; border-block-end: 1px solid var(--line); color: var(--quiet); font: 500 .8125rem/1.5 var(--code); }
+[data-code="go"] figure.code:has(pre.rust, pre.php):not(:has(pre.go)), [data-code="rust"] figure.code:has(pre.go, pre.php):not(:has(pre.rust)), [data-code="php"] figure.code:has(pre.go, pre.rust):not(:has(pre.php)) { display: none; }
