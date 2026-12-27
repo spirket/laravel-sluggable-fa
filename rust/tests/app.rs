@@ -162,6 +162,20 @@ async fn many_rows_with_one_title() -> laravel::Result<()> {
     Ok(())
 }
 
+each_database!(many_rows_with_one_long_title);
+
+/// A long title is cut before its number.
+async fn many_rows_with_one_long_title() -> laravel::Result<()> {
+    let title = "قیمت طلا و سکه ".repeat(16);
+    for number in 1..=101 {
+        let slug = post(&title).await?.slug;
+        assert!(slug.chars().count() <= 200);
+        assert!(number == 1 || slug.ends_with(&format!("-{number}")), "{slug}");
+    }
+
+    Ok(())
+}
+
 each_database!(updating);
 
 async fn updating() -> laravel::Result<()> {
@@ -241,7 +255,16 @@ async fn on_update_and_scope() -> laravel::Result<()> {
     let long = "abcdefghijklmnopqrstuvwxyz";
     assert_eq!(link(&product(Some(1), long, None).await?), "abcdefghijklmnopqrst");
     assert_eq!(link(&product(Some(1), long, None).await?), "abcdefghijklmnopqr-2");
-    assert_eq!(link(&product(Some(1), long, None).await?), "abcdefghijklmnopqr-3");
+    let mut third = product(Some(1), long, None).await?;
+    assert_eq!(link(&third), "abcdefghijklmnopqr-3");
+    product(Some(1), long, None).await?;
+
+    // Its number stays when the new name has the same slug.
+    update!(third {
+        name: format!("{long}!")
+    })
+    .await?;
+    assert_eq!(link(&third), "abcdefghijklmnopqr-3");
 
     Ok(())
 }

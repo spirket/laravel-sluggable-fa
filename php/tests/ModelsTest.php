@@ -3,6 +3,7 @@
 namespace Negahi\Sluggable\Tests;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -83,6 +84,22 @@ final class ModelsTest extends TestCase
         }
     }
 
+    public function test_many_rows_with_one_long_title(): void
+    {
+        $title = str_repeat('قیمت طلا و سکه ', 16);
+        for ($number = 1; $number <= 101; $number++) {
+            $slug = self::add($title)->slug;
+            $this->assertLessThanOrEqual(200, mb_strlen($slug));
+            if ($number > 1) {
+                $this->assertStringEndsWith("-$number", $slug);
+            }
+        }
+
+        DB::enableQueryLog();
+        self::add($title);
+        $this->assertCount(4, DB::getQueryLog()); // not one for each row
+    }
+
     public function test_a_deleted_row_keeps_its_slug(): void
     {
         $gold = self::add('طلا');
@@ -134,7 +151,13 @@ final class ModelsTest extends TestCase
         $long = 'abcdefghijklmnopqrstuvwxyz';
         $this->assertSame('abcdefghijklmnopqrst', $create(1, $long, null)->link);
         $this->assertSame('abcdefghijklmnopqr-2', $create(1, $long, null)->link);
-        $this->assertSame('abcdefghijklmnopqr-3', $create(1, $long, null)->link);
+        $third = $create(1, $long, null);
+        $this->assertSame('abcdefghijklmnopqr-3', $third->link);
+        $create(1, $long, null);
+
+        // Its number stays when the new name has the same slug.
+        $third->update(['name' => "$long!"]);
+        $this->assertSame('abcdefghijklmnopqr-3', $third->link);
     }
 
     public function test_finding(): void

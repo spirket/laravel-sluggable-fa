@@ -115,7 +115,7 @@ func Updating[M any](ctx context.Context, m *M, values db.Values) error {
 	if err != nil {
 		return err
 	}
-	if byHand == "" && numbered(stored, text, s.Separator) {
+	if byHand == "" && (stored == text || s.numberOf(stored, text) > 0) {
 		return nil
 	}
 	if text, err = unique[M](ctx, s, text, values, key); err != nil {
@@ -265,20 +265,22 @@ func unique[M any](ctx context.Context, s *slugger, text string, values db.Value
 	}
 
 	// One query finds the highest number, so that the thousandth row with a
-	// title doesn't need a thousand queries.
-	slugs, err := rows.WhereLike(s.To, text+s.Separator+"%", false).Pluck[string](ctx, s.To)
+	// title doesn't need a thousand queries. A long text is shorter before a
+	// longer number, so what the slugs start with leaves room for any number.
+	start := text + s.Separator
+	if room := s.MaxLength - len(s.Separator) - maxDigits; len([]rune(text)) > room {
+		start = shorten(text, s.Separator, max(room, 1))
+	}
+	slugs, err := rows.WhereLike(s.To, start+"%", false).Pluck[string](ctx, s.To)
 	if err != nil {
 		return "", err
 	}
 	next := 2
 	for _, slug := range slugs {
-		if n := numberOf(slug, text, s.Separator); n >= next {
-			next = n + 1
-		}
+		next = max(next, s.numberOf(slug, text)+1)
 	}
 	for ; ; next++ {
-		number := s.Separator + strconv.Itoa(next)
-		candidate := shorten(text, s.Separator, s.MaxLength-len(number)) + number
+		candidate := s.withNumber(text, next)
 		taken, err := rows.WhereEq(s.To, candidate).Exists(ctx)
 		if err != nil || !taken {
 			return candidate, err
@@ -286,23 +288,29 @@ func unique[M any](ctx context.Context, s *slugger, text string, values db.Value
 	}
 }
 
-// numberOf returns the number after text in slug, or 0.
-func numberOf(slug, text, separator string) int {
-	number, ok := strings.CutPrefix(slug, text+separator)
-	if !ok || len(number) > 9 {
+// maxDigits is the most digits of a number that [slugger.numberOf] reads.
+const maxDigits = 9
+
+// withNumber returns text with a number after it, cut to leave room for the
+// number.
+func (s *slugger) withNumber(text string, n int) string {
+	number := s.Separator + strconv.Itoa(n)
+
+	return shorten(text, s.Separator, s.MaxLength-len(number)) + number
+}
+
+// numberOf returns the number with which withNumber makes slug of text, or 0.
+func (s *slugger) numberOf(slug, text string) int {
+	number := slug[strings.LastIndex(slug, s.Separator)+1:]
+	if len(number) > maxDigits {
 		return 0
 	}
 	n, err := strconv.Atoi(number)
-	if err != nil || n < 2 || strconv.Itoa(n) != number {
+	if err != nil || n < 2 || s.withNumber(text, n) != slug {
 		return 0
 	}
 
 	return n
-}
-
-// numbered reports whether slug is text, with or without a number.
-func numbered(slug, text, separator string) bool {
-	return slug == text || numberOf(slug, text, separator) > 0
 }
 
 func keyColumn[M any]() string {

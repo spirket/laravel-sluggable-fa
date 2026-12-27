@@ -171,6 +171,19 @@ func TestUpdate(t *testing.T) {
 	})
 }
 
+// A long title is cut before its number.
+func TestManyRowsWithOneLongTitle(t *testing.T) {
+	eachDatabase(t, func(t *testing.T, ctx context.Context) {
+		title := strings.Repeat("قیمت طلا و سکه ", 16)
+		for i := 1; i <= 101; i++ {
+			last := post(t, ctx, title, "")
+			if n := len([]rune(last.Slug)); n > 200 || i > 1 && !strings.HasSuffix(last.Slug, fmt.Sprintf("-%d", i)) {
+				t.Fatalf("row %d has the slug %q of %d characters", i, last.Slug, n)
+			}
+		}
+	})
+}
+
 func TestOnUpdateAndScope(t *testing.T) {
 	eachDatabase(t, func(t *testing.T, ctx context.Context) {
 		one, two, brand := int64(1), int64(2), "Apple"
@@ -205,7 +218,13 @@ func TestOnUpdateAndScope(t *testing.T) {
 		// A long slug leaves room for its number.
 		equal(t, *create(&one, "abcdefghijklmnopqrstuvwxyz", nil).Link, "abcdefghijklmnopqrst")
 		equal(t, *create(&one, "abcdefghijklmnopqrstuvwxyz", nil).Link, "abcdefghijklmnopqr-2")
-		equal(t, *create(&one, "abcdefghijklmnopqrstuvwxyz", nil).Link, "abcdefghijklmnopqr-3")
+		p = create(&one, "abcdefghijklmnopqrstuvwxyz", nil)
+		equal(t, *p.Link, "abcdefghijklmnopqr-3")
+		create(&one, "abcdefghijklmnopqrstuvwxyz", nil)
+
+		// Its number stays when the new name has the same slug.
+		must(t, model.Update(ctx, &p, db.Values{"name": "abcdefghijklmnopqrstuvwxyz!"}))
+		equal(t, *p.Link, "abcdefghijklmnopqr-3")
 	})
 }
 
