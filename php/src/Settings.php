@@ -27,10 +27,17 @@ final class Settings
 
     private static bool $resolving = false;
 
-    /** @var array<string, mixed>|null The configuration and the resolver's last answer, and the settings that they became. They are used again only for an equal answer. */
-    private static ?array $asked = null;
+    /** The most answers in $resolved. */
+    private const KEPT = 16;
 
-    private static ?self $resolved = null;
+    /**
+     * The configuration with each of the resolver's last answers, and the settings that they became, or
+     * null when they can't be used. The newest is first. One is used again only for an equal answer.
+     * There are several, because the tenants of an application take turns.
+     *
+     * @var list<array{array<string, mixed>, self|null}>
+     */
+    private static array $resolved = [];
 
     private static ?Finglish $included = null;
 
@@ -66,7 +73,7 @@ final class Settings
      */
     public static function resolveUsing(?Closure $resolver): void
     {
-        [self::$resolver, self::$asked, self::$resolved] = [$resolver, null, null];
+        [self::$resolver, self::$resolved] = [$resolver, []];
         Answers::forget();
     }
 
@@ -127,26 +134,25 @@ final class Settings
         }
 
         $asked = [...$config, ...$answer];
-        $same = $asked === self::$asked;
-        if ($same && self::$resolved !== null) {
-            return self::$resolved;
+        foreach (self::$resolved as [$known, $settings]) {
+            if ($known === $asked) {
+                return $settings ?? $configured;
+            }
         }
-        [self::$asked, self::$resolved] = [$asked, null];
+        $settings = null;
         try {
-            $settings = self::make($asked);
+            $made = self::make($asked);
             // A word that can't be used fails here, and not in the first slug that has it.
             if (isset($answer['words'])) {
-                $settings->finglish();
+                $made->finglish();
             }
-
-            return self::$resolved = $settings;
+            $settings = $made;
         } catch (InvalidArgumentException $e) {
-            if (! $same) {
-                self::report($e);
-            }
-
-            return $configured;
+            self::report($e);
         }
+        self::$resolved = [[$asked, $settings], ...array_slice(self::$resolved, 0, self::KEPT - 1)];
+
+        return $settings ?? $configured;
     }
 
     private static function report(InvalidArgumentException $e): void

@@ -16,9 +16,6 @@ use Stringable;
  */
 final class Slugger
 {
-    /** The most digits of a number that numberOf() reads. */
-    private const MAX_DIGITS = 9;
-
     private readonly Settings $settings;
 
     public function __construct(private readonly Model $model, private readonly SlugOptions $options)
@@ -51,7 +48,8 @@ final class Slugger
 
         $slug = $this->make($byHand);
         $stored = (string) $this->model->getRawOriginal($to);
-        if ($byHand === '' && ($stored === $slug || $this->numberOf($stored, $slug) > 0)) {
+        // گزارش-1404 has a number after گزارش too, but from its own title.
+        if ($byHand === '' && ($stored === $slug || ($this->isNumbered($stored, $slug) && $this->madeOfStored() === $slug))) {
             $this->set($stored);
 
             return;
@@ -67,7 +65,7 @@ final class Slugger
     /** Returns the slug of a text, or of the attributes when the text is empty. */
     private function make(string $byHand): string
     {
-        $slug = Slug::write($byHand !== '' ? $byHand : implode(' ', array_map($this->text(...), $this->options->from)), $this->settings);
+        $slug = $byHand !== '' ? Slug::write($byHand, $this->settings) : $this->madeOf($this->model);
         if ($slug === '') {
             $attribute = $byHand !== '' ? $this->options->to : $this->options->from[0];
 
@@ -79,9 +77,21 @@ final class Slugger
         return $slug;
     }
 
-    private function text(string $attribute): string
+    /** Returns the slug of a model's attributes, without a number. */
+    private function madeOf(Model $model): string
     {
-        $value = $this->model->getAttribute($attribute);
+        return Slug::write(implode(' ', array_map(fn (string $attribute): string => $this->text($attribute, $model), $this->options->from)), $this->settings);
+    }
+
+    /** The same for the attributes that the database has, before this update. */
+    private function madeOfStored(): string
+    {
+        return $this->madeOf($this->model->newInstance([], true)->setRawAttributes($this->model->getRawOriginal()));
+    }
+
+    private function text(string $attribute, ?Model $model = null): string
+    {
+        $value = ($model ?? $this->model)->getAttribute($attribute);
 
         return match (true) {
             $value === null => '',
@@ -103,21 +113,20 @@ final class Slugger
             return $slug;
         }
 
-        // One query finds the highest number, so that the thousandth row with a title doesn't need
-        // a thousand queries. A long slug is shorter before a longer number, so what the slugs start
-        // with leaves room for any number.
-        $separator = $this->settings->separator;
-        $room = $this->settings->maxLength - strlen($separator) - self::MAX_DIGITS;
-        $start = mb_strlen($slug, 'UTF-8') > $room ? Slug::shorten($slug, $separator, max($room, 1)) : $slug.$separator;
-        $next = 2;
-        foreach ($this->rows()->where($to, 'like', $start.'%')->toBase()->pluck($to) as $other) {
-            $next = max($next, $this->numberOf((string) $other, $slug) + 1);
+        // Doubling the number until one is free, and then halving the distance to the last one that
+        // is taken, needs about 30 queries for 100,000 rows with one title. The unique index answers
+        // each of them, which it can't do for a LIKE in every collation.
+        $taken = fn (int $number): bool => $this->rows()->where($to, $this->withNumber($slug, $number))->exists();
+        [$last, $free] = [1, 2];
+        while ($taken($free)) {
+            [$last, $free] = [$free, $free * 2];
         }
-        while ($this->rows()->where($to, $candidate = $this->withNumber($slug, $next))->exists()) {
-            $next++;
+        while ($free - $last > 1) {
+            $middle = intdiv($last + $free, 2);
+            $taken($middle) ? $last = $middle : $free = $middle;
         }
 
-        return $candidate;
+        return $this->withNumber($slug, $free);
     }
 
     /**
@@ -147,13 +156,9 @@ final class Slugger
         return Slug::shorten($text, $this->settings->separator, $this->settings->maxLength - strlen($end)).$end;
     }
 
-    /** Returns the number with which withNumber() makes a slug of a text, or 0. */
-    private function numberOf(string $slug, string $text): int
+    /** Returns whether withNumber() makes a slug of a text. */
+    private function isNumbered(string $slug, string $text): bool
     {
-        if (preg_match('/[1-9]\d{0,'.(self::MAX_DIGITS - 1).'}$/D', $slug, $number) !== 1 || $number[0] === '1') {
-            return 0;
-        }
-
-        return $this->withNumber($text, (int) $number[0]) === $slug ? (int) $number[0] : 0;
+        return preg_match('/[1-9]\d*$/D', $slug, $number) === 1 && $number[0] !== '1' && $this->withNumber($text, (int) $number[0]) === $slug;
     }
 }

@@ -61,7 +61,7 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>Get started</span></p>
       <h1>Persian slugs for Laravel models</h1>
       <p class="lead">Give a model a unique slug that is made from its title when the model is saved.</p>
-      <details class="jump"><summary>On this page</summary><ul><li><a href="#slug">Adding a slug to a model</a></li><li><a href="#table">Preparing the table</a></li><li><a href="#saved">Saving a slug</a></li><li><a href="#own">Setting your own slug</a></li><li><a href="#existing">Adding slugs to existing rows</a></li><li><a href="#options">Available options</a></li><li><a href="#columns">Using several columns</a></li><li><a href="#taken">Duplicate slugs</a></li><li><a href="#examples">Examples of the options</a></li></ul></details>
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#slug">Adding a slug to a model</a></li><li><a href="#table">Preparing the table</a></li><li><a href="#saved">Saving a slug</a></li><li><a href="#own">Setting your own slug</a></li><li><a href="#existing">Adding slugs to existing rows</a></li><li><a href="#options">Available options</a></li><li><a href="#columns">Using several columns</a></li><li><a href="#taken">Duplicate slugs</a></li><li><a href="#race">Saving the same title at the same moment</a></li><li><a href="#examples">Examples of the options</a></li></ul></details>
       <div class="text">
 <h2 id="slug"><a href="#slug">Adding a slug to a model</a></h2>
 <p>Tell the model which column the slug is made from. The package then makes the slug when you create the model:</p>
@@ -252,7 +252,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="taken"><a href="#taken">Duplicate slugs</a></h2>
-<p>If another row already has the slug, the package adds a number to the end: <code dir="ltr">-2</code>, then <code dir="ltr">-3</code>, and so on. It finds the highest number with one query:</p>
+<p>If another row already has the slug, the package adds a number to the end: <code dir="ltr">-2</code>, then <code dir="ltr">-3</code>, and so on:</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -273,6 +273,43 @@
 <td><code dir="rtl">قیمت-طلا-3</code></td>
 </tr>
 </tbody></table></div>
+<p>The unique index answers every query, so a repeated title stays fast in a table with millions of rows. The first repeat needs two queries, and 100,000 rows with the same title need about 35. A title such as <code dir="ltr">iphone 15</code> doesn&#39;t change the numbers of <code dir="ltr">iphone</code>. If you delete a row, a later row can get its number.</p>
+<h2 id="race"><a href="#race">Saving the same title at the same moment</a></h2>
+<p>If two requests save the same title at the same moment, both can choose the same number. The unique index then stops the second one with an error. To save it too, try again with a new model, and the package chooses the next number:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="Code in"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::db::is_unique_violation;
+
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">create_post</span>(title: &amp;<span class="hljs-type">str</span>) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Post&gt; {
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">_</span> <span class="hljs-keyword">in</span> <span class="hljs-number">1</span>..<span class="hljs-number">5</span> {
+        <span class="hljs-keyword">match</span> create!(Post { title: title.<span class="hljs-title function_ invoke__">to_owned</span>() }).<span class="hljs-keyword">await</span> {
+            <span class="hljs-title function_ invoke__">Err</span>(error) <span class="hljs-keyword">if</span> <span class="hljs-title function_ invoke__">is_unique_violation</span>(&amp;error) =&gt; <span class="hljs-keyword">continue</span>,
+            result =&gt; <span class="hljs-keyword">return</span> result,
+        }
+    }
+
+    create!(Post { title: title.<span class="hljs-title function_ invoke__">to_owned</span>() }).<span class="hljs-keyword">await</span>
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">createPost</span><span class="hljs-params">(ctx context.Context, title <span class="hljs-type">string</span>)</span></span> (Post, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">for</span> attempt := <span class="hljs-number">1</span>; ; attempt++ {
+		post := Post{Title: title}
+		err := model.Create(ctx, &amp;post)
+		<span class="hljs-keyword">if</span> !db.IsUniqueViolation(err) || attempt == <span class="hljs-number">5</span> {
+			<span class="hljs-keyword">return</span> post, err
+		}
+		<span class="hljs-keyword">if</span> err := task.Sleep(ctx, rand.N(<span class="hljs-number">100</span>*time.Millisecond)); err != <span class="hljs-literal">nil</span> {
+			<span class="hljs-keyword">return</span> post, err
+		}
+	}
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Database</span>\<span class="hljs-title">UniqueConstraintViolationException</span>;
+
+<span class="hljs-variable">$post</span> = <span class="hljs-title function_ invoke__">retry</span>(
+    <span class="hljs-number">5</span>,
+    fn () =&gt; <span class="hljs-title class_">Post</span>::<span class="hljs-title function_ invoke__">create</span>([<span class="hljs-string">&#x27;title&#x27;</span> =&gt; <span class="hljs-variable">$title</span>]),
+    <span class="hljs-function"><span class="hljs-keyword">fn</span> (<span class="hljs-params"></span>) =&gt;</span> <span class="hljs-title function_ invoke__">random_int</span>(<span class="hljs-number">10</span>, <span class="hljs-number">100</span>), <span class="hljs-comment">// milliseconds</span>
+    <span class="hljs-function"><span class="hljs-keyword">fn</span> (<span class="hljs-params"><span class="hljs-variable">$error</span></span>) =&gt;</span> <span class="hljs-variable">$error</span> <span class="hljs-keyword">instanceof</span> UniqueConstraintViolationException,
+);</code></pre><button type="button" class="copy" aria-label="Copy" title="Copy"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<blockquote>
+<p>[!IMPORTANT]
+Don&#39;t try again inside a transaction that is already open. PostgreSQL stops the whole transaction after an error, and MySQL may not see the other row in it. Put the transaction inside the part that runs again.</p>
+</blockquote>
 <h2 id="examples"><a href="#examples">Examples of the options</a></h2>
 <p>Each example changes one option of the <code dir="ltr">Post</code> model above.</p>
 <p><strong><code dir="ltr">To</code>.</strong> The slug is saved in the <code dir="ltr">link</code> column.</p>
@@ -375,7 +412,7 @@
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#slug">Adding a slug to a model</a></li><li><a href="#table">Preparing the table</a></li><li><a href="#saved">Saving a slug</a></li><li><a href="#own">Setting your own slug</a></li><li><a href="#existing">Adding slugs to existing rows</a></li><li><a href="#options">Available options</a></li><li><a href="#columns">Using several columns</a></li><li><a href="#taken">Duplicate slugs</a></li><li><a href="#examples">Examples of the options</a></li></ul></nav>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#slug">Adding a slug to a model</a></li><li><a href="#table">Preparing the table</a></li><li><a href="#saved">Saving a slug</a></li><li><a href="#own">Setting your own slug</a></li><li><a href="#existing">Adding slugs to existing rows</a></li><li><a href="#options">Available options</a></li><li><a href="#columns">Using several columns</a></li><li><a href="#taken">Duplicate slugs</a></li><li><a href="#race">Saving the same title at the same moment</a></li><li><a href="#examples">Examples of the options</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

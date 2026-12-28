@@ -61,7 +61,7 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>شروع</span></p>
       <h1>اسلاگ فارسی برای مدل‌های لاراول</h1>
       <p class="lead">به مدل یک اسلاگ یکتا بدهید که هنگام ذخیره از عنوان آن ساخته می‌شود.</p>
-      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#slug">افزودن اسلاگ به مدل</a></li><li><a href="#table">آماده کردن جدول</a></li><li><a href="#saved">ذخیره‌ی اسلاگ</a></li><li><a href="#own">تعیین اسلاگ دلخواه</a></li><li><a href="#existing">افزودن اسلاگ به ردیف‌های موجود</a></li><li><a href="#options">گزینه‌های موجود</a></li><li><a href="#columns">استفاده از چند ستون</a></li><li><a href="#taken">اسلاگ تکراری</a></li><li><a href="#examples">مثال گزینه‌ها</a></li></ul></details>
+      <details class="jump"><summary>در این صفحه</summary><ul><li><a href="#slug">افزودن اسلاگ به مدل</a></li><li><a href="#table">آماده کردن جدول</a></li><li><a href="#saved">ذخیره‌ی اسلاگ</a></li><li><a href="#own">تعیین اسلاگ دلخواه</a></li><li><a href="#existing">افزودن اسلاگ به ردیف‌های موجود</a></li><li><a href="#options">گزینه‌های موجود</a></li><li><a href="#columns">استفاده از چند ستون</a></li><li><a href="#taken">اسلاگ تکراری</a></li><li><a href="#race">ذخیره‌ی هم‌زمان یک عنوان</a></li><li><a href="#examples">مثال گزینه‌ها</a></li></ul></details>
       <div class="text">
 <h2 id="slug"><a href="#slug">افزودن اسلاگ به مدل</a></h2>
 <p>مشخص کنید اسلاگ از کدام ستون مدل ساخته شود. پکیج هنگام ایجاد مدل، اسلاگ آن را می‌سازد:</p>
@@ -252,7 +252,7 @@
 </tr>
 </tbody></table></div>
 <h2 id="taken"><a href="#taken">اسلاگ تکراری</a></h2>
-<p>اگر ردیف دیگری همان اسلاگ را داشته باشد، پکیج شماره‌ای به پایان آن اضافه می‌کند: <code dir="ltr">-2</code>، سپس <code dir="ltr">-3</code> و به همین ترتیب. بزرگ‌ترین شماره با یک کوئری پیدا می‌شود:</p>
+<p>اگر ردیف دیگری همان اسلاگ را داشته باشد، پکیج شماره‌ای به پایان آن اضافه می‌کند: <code dir="ltr">-2</code>، سپس <code dir="ltr">-3</code> و به همین ترتیب:</p>
 <div class="table" tabindex="0"><table>
 <thead>
 <tr>
@@ -273,6 +273,43 @@
 <td><code dir="rtl">قیمت-طلا-3</code></td>
 </tr>
 </tbody></table></div>
+<p>همه‌ی کوئری‌ها از ایندکس یکتا استفاده می‌کنند، پس عنوان تکراری در جدولی با میلیون‌ها ردیف هم سریع ذخیره می‌شود. اولین تکرار دو کوئری لازم دارد و ۱۰۰٬۰۰۰ ردیف با یک عنوان حدود ۳۵ کوئری. عنوانی مانند <code dir="ltr">iphone 15</code> روی شماره‌های <code dir="ltr">iphone</code> اثری ندارد. اگر ردیفی را حذف کنید، ممکن است شماره‌ی آن به ردیف بعدی برسد.</p>
+<h2 id="race"><a href="#race">ذخیره‌ی هم‌زمان یک عنوان</a></h2>
+<p>اگر دو درخواست هم‌زمان یک عنوان را ذخیره کنند، ممکن است هر دو یک شماره را انتخاب کنند. در این صورت ایندکس یکتا جلوی دومی را می‌گیرد و خطا برمی‌گردد. برای ذخیره‌ی دومی، با یک مدل تازه دوباره تلاش کنید تا پکیج شماره‌ی بعدی را انتخاب کند:</p>
+<figure class="code" dir="ltr"><div class="head" role="group" aria-label="زبان کد"><button type="button" data-code="rust">Rust</button><button type="button" data-code="go">Go</button><button type="button" data-code="php">PHP</button></div><pre class="rust" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> laravel::db::is_unique_violation;
+
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">create_post</span>(title: &amp;<span class="hljs-type">str</span>) <span class="hljs-punctuation">-&gt;</span> laravel::<span class="hljs-type">Result</span>&lt;Post&gt; {
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">_</span> <span class="hljs-keyword">in</span> <span class="hljs-number">1</span>..<span class="hljs-number">5</span> {
+        <span class="hljs-keyword">match</span> create!(Post { title: title.<span class="hljs-title function_ invoke__">to_owned</span>() }).<span class="hljs-keyword">await</span> {
+            <span class="hljs-title function_ invoke__">Err</span>(error) <span class="hljs-keyword">if</span> <span class="hljs-title function_ invoke__">is_unique_violation</span>(&amp;error) =&gt; <span class="hljs-keyword">continue</span>,
+            result =&gt; <span class="hljs-keyword">return</span> result,
+        }
+    }
+
+    create!(Post { title: title.<span class="hljs-title function_ invoke__">to_owned</span>() }).<span class="hljs-keyword">await</span>
+}</code></pre><pre class="go" tabindex="0"><code dir="ltr"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">createPost</span><span class="hljs-params">(ctx context.Context, title <span class="hljs-type">string</span>)</span></span> (Post, <span class="hljs-type">error</span>) {
+	<span class="hljs-keyword">for</span> attempt := <span class="hljs-number">1</span>; ; attempt++ {
+		post := Post{Title: title}
+		err := model.Create(ctx, &amp;post)
+		<span class="hljs-keyword">if</span> !db.IsUniqueViolation(err) || attempt == <span class="hljs-number">5</span> {
+			<span class="hljs-keyword">return</span> post, err
+		}
+		<span class="hljs-keyword">if</span> err := task.Sleep(ctx, rand.N(<span class="hljs-number">100</span>*time.Millisecond)); err != <span class="hljs-literal">nil</span> {
+			<span class="hljs-keyword">return</span> post, err
+		}
+	}
+}</code></pre><pre class="php" tabindex="0"><code dir="ltr"><span class="hljs-keyword">use</span> <span class="hljs-title">Illuminate</span>\<span class="hljs-title">Database</span>\<span class="hljs-title">UniqueConstraintViolationException</span>;
+
+<span class="hljs-variable">$post</span> = <span class="hljs-title function_ invoke__">retry</span>(
+    <span class="hljs-number">5</span>,
+    fn () =&gt; <span class="hljs-title class_">Post</span>::<span class="hljs-title function_ invoke__">create</span>([<span class="hljs-string">&#x27;title&#x27;</span> =&gt; <span class="hljs-variable">$title</span>]),
+    <span class="hljs-function"><span class="hljs-keyword">fn</span> (<span class="hljs-params"></span>) =&gt;</span> <span class="hljs-title function_ invoke__">random_int</span>(<span class="hljs-number">10</span>, <span class="hljs-number">100</span>), <span class="hljs-comment">// <bdi dir="rtl">میلی‌ثانیه</bdi></span>
+    <span class="hljs-function"><span class="hljs-keyword">fn</span> (<span class="hljs-params"><span class="hljs-variable">$error</span></span>) =&gt;</span> <span class="hljs-variable">$error</span> <span class="hljs-keyword">instanceof</span> UniqueConstraintViolationException,
+);</code></pre><button type="button" class="copy" aria-label="کپی" title="کپی"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg></button></figure>
+<blockquote>
+<p>[!IMPORTANT]
+داخل تراکنشی که از قبل باز است دوباره تلاش نکنید. PostgreSQL پس از خطا کل تراکنش را متوقف می‌کند و MySQL ممکن است ردیف دیگر را در آن نبیند. تراکنش را داخل همان بخشی بگذارید که دوباره اجرا می‌شود.</p>
+</blockquote>
 <h2 id="examples"><a href="#examples">مثال گزینه‌ها</a></h2>
 <p>هر مثال یک گزینه از مدل <code dir="ltr">Post</code> بالا را تغییر می‌دهد.</p>
 <p><strong><code dir="ltr">To</code>.</strong> اسلاگ در ستون <code dir="ltr">link</code> ذخیره می‌شود.</p>
@@ -375,7 +412,7 @@
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>کپی به صورت Markdown</span></button>
-      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#slug">افزودن اسلاگ به مدل</a></li><li><a href="#table">آماده کردن جدول</a></li><li><a href="#saved">ذخیره‌ی اسلاگ</a></li><li><a href="#own">تعیین اسلاگ دلخواه</a></li><li><a href="#existing">افزودن اسلاگ به ردیف‌های موجود</a></li><li><a href="#options">گزینه‌های موجود</a></li><li><a href="#columns">استفاده از چند ستون</a></li><li><a href="#taken">اسلاگ تکراری</a></li><li><a href="#examples">مثال گزینه‌ها</a></li></ul></nav>
+      <nav class="toc" aria-label="در این صفحه"><strong>در این صفحه</strong><ul><li><a href="#slug">افزودن اسلاگ به مدل</a></li><li><a href="#table">آماده کردن جدول</a></li><li><a href="#saved">ذخیره‌ی اسلاگ</a></li><li><a href="#own">تعیین اسلاگ دلخواه</a></li><li><a href="#existing">افزودن اسلاگ به ردیف‌های موجود</a></li><li><a href="#options">گزینه‌های موجود</a></li><li><a href="#columns">استفاده از چند ستون</a></li><li><a href="#taken">اسلاگ تکراری</a></li><li><a href="#race">ذخیره‌ی هم‌زمان یک عنوان</a></li><li><a href="#examples">مثال گزینه‌ها</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="کپی شد"></p>

@@ -115,8 +115,19 @@ func Updating[M any](ctx context.Context, m *M, values db.Values) error {
 	if err != nil {
 		return err
 	}
-	if byHand == "" && (stored == text || s.numberOf(stored, text) > 0) {
-		return nil
+	if byHand == "" {
+		keeps := stored == text
+		if !keeps && s.isNumbered(stored, text) {
+			// گزارش-1404 has a number after گزارش too, but from its own title.
+			old, err := madeOf[M](ctx, s, key)
+			if err != nil {
+				return err
+			}
+			keeps = old == text
+		}
+		if keeps {
+			return nil
+		}
 	}
 	if text, err = unique[M](ctx, s, text, values, key); err != nil {
 		return err
@@ -242,6 +253,23 @@ func stored[M any](ctx context.Context, s *slugger, key any) (string, error) {
 	return *slugs[0], nil
 }
 
+// madeOf returns the slug that the stored From columns make, without a number.
+// The model can have the new ones already.
+func madeOf[M any](ctx context.Context, s *slugger, key any) (string, error) {
+	rows, err := model.Query[M]().WhereEq(keyColumn[M](), key).Limit(1).Get(ctx)
+	if err != nil || len(rows) == 0 {
+		return "", err
+	}
+	old := *s
+	old.model = reflect.ValueOf(&rows[0]).Elem()
+	text, err := old.make("", nil)
+	if empty := (*EmptyError)(nil); errors.As(err, &empty) {
+		return "", nil
+	}
+
+	return text, err
+}
+
 // unique returns text, with a number after it when another row has it. The
 // database compares the slugs, because its collation can take two different
 // slugs for the same one, as MySQL does with آ and ا.
@@ -259,37 +287,43 @@ func unique[M any](ctx context.Context, s *slugger, text string, values db.Value
 		}
 	}
 
-	taken, err := rows.WhereEq(s.To, text).Exists(ctx)
-	if err != nil || !taken {
+	if taken, err := rows.WhereEq(s.To, text).Exists(ctx); err != nil || !taken {
 		return text, err
 	}
 
-	// One query finds the highest number, so that the thousandth row with a
-	// title doesn't need a thousand queries. A long text is shorter before a
-	// longer number, so what the slugs start with leaves room for any number.
-	start := text + s.Separator
-	if room := s.MaxLength - len(s.Separator) - maxDigits; len([]rune(text)) > room {
-		start = shorten(text, s.Separator, max(room, 1))
+	// Doubling the number until one is free, and then halving the distance to
+	// the last one that is taken, needs about 30 queries for 100,000 rows with
+	// one title. The unique index answers each of them, which it can't do for a
+	// LIKE in every collation.
+	taken := func(n int) (bool, error) {
+		return rows.WhereEq(s.To, s.withNumber(text, n)).Exists(ctx)
 	}
-	slugs, err := rows.WhereLike(s.To, start+"%", false).Pluck[string](ctx, s.To)
-	if err != nil {
-		return "", err
+	last, free := 1, 2
+	for {
+		is, err := taken(free)
+		if err != nil {
+			return "", err
+		}
+		if !is {
+			break
+		}
+		last, free = free, free*2
 	}
-	next := 2
-	for _, slug := range slugs {
-		next = max(next, s.numberOf(slug, text)+1)
-	}
-	for ; ; next++ {
-		candidate := s.withNumber(text, next)
-		taken, err := rows.WhereEq(s.To, candidate).Exists(ctx)
-		if err != nil || !taken {
-			return candidate, err
+	for free-last > 1 {
+		middle := (last + free) / 2
+		is, err := taken(middle)
+		if err != nil {
+			return "", err
+		}
+		if is {
+			last = middle
+		} else {
+			free = middle
 		}
 	}
-}
 
-// maxDigits is the most digits of a number that [slugger.numberOf] reads.
-const maxDigits = 9
+	return s.withNumber(text, free), nil
+}
 
 // withNumber returns text with a number after it, cut to leave room for the
 // number.
@@ -299,18 +333,11 @@ func (s *slugger) withNumber(text string, n int) string {
 	return shorten(text, s.Separator, s.MaxLength-len(number)) + number
 }
 
-// numberOf returns the number with which withNumber makes slug of text, or 0.
-func (s *slugger) numberOf(slug, text string) int {
-	number := slug[strings.LastIndex(slug, s.Separator)+1:]
-	if len(number) > maxDigits {
-		return 0
-	}
-	n, err := strconv.Atoi(number)
-	if err != nil || n < 2 || s.withNumber(text, n) != slug {
-		return 0
-	}
+// isNumbered returns whether withNumber makes slug of text.
+func (s *slugger) isNumbered(slug, text string) bool {
+	n, err := strconv.Atoi(slug[strings.LastIndex(slug, s.Separator)+1:])
 
-	return n
+	return err == nil && n > 1 && s.withNumber(text, n) == slug
 }
 
 func keyColumn[M any]() string {

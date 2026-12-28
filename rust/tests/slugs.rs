@@ -39,6 +39,21 @@ fn marks_stay_in_their_words() {
     assert_eq!(slug("हिन्दी और ที่นี่"), "हिन्दी-और-ที่นี่");
 }
 
+/// A letter that has no plain form stays, and doesn't become a punctuation mark.
+#[test]
+fn letters_never_become_punctuation() {
+    let _guard = with(|_| ());
+    assert_eq!(slug("Əli Bakı"), "əli-baki");
+    for c in ('\u{C0}'..='\u{24F}').chain('\u{1E00}'..='\u{1EFF}') {
+        let made = slug(&format!("a{c}b"));
+        assert!(
+            made.chars().all(|c| c.is_alphanumeric() || c == '-'),
+            "{c} became {made}"
+        );
+        assert_eq!(slug(&made), made, "{c}");
+    }
+}
+
 #[test]
 fn shared_files_are_copies() {
     for file in ["words.json", "testdata/slugs.json", "LICENSE"] {

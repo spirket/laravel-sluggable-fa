@@ -2,6 +2,7 @@
 
 namespace Negahi\Sluggable;
 
+use Illuminate\Container\Container;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,10 +13,14 @@ final class SluggableServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/sluggable-fa.php', 'sluggable-fa');
 
-        $app = $this->app;
-        Settings::use(static fn (): array => (array) $app->make('config')->get('sluggable-fa'));
+        // Octane gives each request its own copy of the application, so this one isn't kept.
+        Settings::use(static function (): array {
+            $app = Container::getInstance();
+
+            return $app->bound('config') ? (array) $app->make('config')->get('sluggable-fa') : [];
+        });
         Settings::resolveUsing(null);
-        $app->scoped(Answers::class);
+        $this->app->scoped(Answers::class);
     }
 
     public function boot(): void

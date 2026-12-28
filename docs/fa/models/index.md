@@ -198,13 +198,63 @@ return new SlugOptions(from: ['name', 'brand']);
 
 ## اسلاگ تکراری
 
-اگر ردیف دیگری همان اسلاگ را داشته باشد، پکیج شماره‌ای به پایان آن اضافه می‌کند: `-2`، سپس `-3` و به همین ترتیب. بزرگ‌ترین شماره با یک کوئری پیدا می‌شود:
+اگر ردیف دیگری همان اسلاگ را داشته باشد، پکیج شماره‌ای به پایان آن اضافه می‌کند: `-2`، سپس `-3` و به همین ترتیب:
 
 | مقدار ذخیره‌شده | اسلاگ |
 | --- | --- |
 | ردیف اول با عنوان «قیمت طلا» | `قیمت-طلا` |
 | ردیف دوم با همان عنوان | `قیمت-طلا-2` |
 | ردیف سوم | `قیمت-طلا-3` |
+
+همه‌ی کوئری‌ها از ایندکس یکتا استفاده می‌کنند، پس عنوان تکراری در جدولی با میلیون‌ها ردیف هم سریع ذخیره می‌شود. اولین تکرار دو کوئری لازم دارد و ۱۰۰٬۰۰۰ ردیف با یک عنوان حدود ۳۵ کوئری. عنوانی مانند `iphone 15` روی شماره‌های `iphone` اثری ندارد. اگر ردیفی را حذف کنید، ممکن است شماره‌ی آن به ردیف بعدی برسد.
+
+## ذخیره‌ی هم‌زمان یک عنوان
+
+اگر دو درخواست هم‌زمان یک عنوان را ذخیره کنند، ممکن است هر دو یک شماره را انتخاب کنند. در این صورت ایندکس یکتا جلوی دومی را می‌گیرد و خطا برمی‌گردد. برای ذخیره‌ی دومی، با یک مدل تازه دوباره تلاش کنید تا پکیج شماره‌ی بعدی را انتخاب کند:
+
+```go
+func createPost(ctx context.Context, title string) (Post, error) {
+	for attempt := 1; ; attempt++ {
+		post := Post{Title: title}
+		err := model.Create(ctx, &post)
+		if !db.IsUniqueViolation(err) || attempt == 5 {
+			return post, err
+		}
+		if err := task.Sleep(ctx, rand.N(100*time.Millisecond)); err != nil {
+			return post, err
+		}
+	}
+}
+```
+
+```rust
+use laravel::db::is_unique_violation;
+
+async fn create_post(title: &str) -> laravel::Result<Post> {
+    for _ in 1..5 {
+        match create!(Post { title: title.to_owned() }).await {
+            Err(error) if is_unique_violation(&error) => continue,
+            result => return result,
+        }
+    }
+
+    create!(Post { title: title.to_owned() }).await
+}
+```
+
+```php
+use Illuminate\Database\UniqueConstraintViolationException;
+
+$post = retry(
+    5,
+    fn () => Post::create(['title' => $title]),
+    fn () => random_int(10, 100), // میلی‌ثانیه
+    fn ($error) => $error instanceof UniqueConstraintViolationException,
+);
+```
+
+> [!IMPORTANT]
+> داخل تراکنشی که از قبل باز است دوباره تلاش نکنید. PostgreSQL پس از خطا کل تراکنش را متوقف می‌کند و MySQL ممکن است ردیف دیگر را در آن نبیند. تراکنش را داخل همان بخشی بگذارید که دوباره اجرا می‌شود.
 
 ## مثال گزینه‌ها
 

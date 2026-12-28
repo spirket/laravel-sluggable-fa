@@ -68,7 +68,7 @@
 <h2 id="letters"><a href="#letters">Special letters</a></h2>
 <ul>
 <li><span dir="rtl">ؤ</span> becomes <span dir="rtl">و</span>, and <span dir="rtl">أ</span> becomes <span dir="rtl">ا</span>, because people write both forms. <span dir="rtl">آ</span> and <span dir="rtl">ئ</span> don&#39;t change.</li>
-<li>In the Persian style, the letters of other alphabets don&#39;t change. In Finglish, Laravel&#39;s own function converts them, and its result can differ a little between the three languages.</li>
+<li>In the Persian style, the letters of other alphabets don&#39;t change. Latin letters with a mark, such as <code dir="ltr">é</code>, are the exception: Laravel&#39;s own function writes them plainly in both styles, and in Finglish it converts the other alphabets too. For rare letters, its result can differ a little between the three languages.</li>
 </ul>
 <h2 id="deleted"><a href="#deleted">Deleted rows</a></h2>
 <p>In PHP, if a model has <code dir="ltr">SoftDeletes</code>, its deleted rows keep their slugs. A new row with the same title gets a number.</p>

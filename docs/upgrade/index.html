@@ -61,9 +61,16 @@
       <p class="crumb"><a href="../" dir="ltr">laravel-sluggable-fa</a><i aria-hidden="true">/</i><span>Reference</span></p>
       <h1>Upgrade Laravel Sluggable FA</h1>
       <p class="lead">The changes that your application needs for each new version.</p>
-      
+      <details class="jump"><summary>On this page</summary><ul><li><a href="#to-two-two">Upgrading to 0.2.2</a></li><li><a href="#to-two-one">Upgrading to 0.2.1</a></li></ul></details>
       <div class="text">
 <p>The <a href="https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md">changelog</a> has every change. No version until now needs a change in your code.</p>
+<h2 id="to-two-two"><a href="#to-two-two">Upgrading to 0.2.2</a></h2>
+<p>Slugs that are already saved don&#39;t change. New slugs can be different in these cases:</p>
+<ul>
+<li>The number of a repeated title is the first free one that the package finds, and not always one more than the highest. A second <code dir="ltr">iphone</code> beside <code dir="ltr">iphone-15</code> becomes <code dir="ltr">iphone-2</code>, and the number of a deleted row can be used again.</li>
+<li>With <code dir="ltr">OnUpdate</code>, a number that is part of the old title goes with it: <span dir="rtl">گزارش 1404</span> that becomes <span dir="rtl">گزارش</span> gets the slug <code dir="rtl">گزارش</code>.</li>
+<li><strong>Rust:</strong> letters such as <code dir="ltr">Ə</code> stay letters. They became marks such as <code dir="ltr">@</code> before.</li>
+</ul>
 <h2 id="to-two-one"><a href="#to-two-one">Upgrading to 0.2.1</a></h2>
 <p>New slugs can be different in two cases. Slugs that are already saved don&#39;t change.</p>
 <ul>
@@ -78,7 +85,7 @@
     </main>
     <div class="side">
       <button type="button" class="markdown"><svg class="icon " viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7V3h10v10h-4M3 7h10v10H3z"/></svg><span>Copy as Markdown</span></button>
-      
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#to-two-two">Upgrading to 0.2.2</a></li><li><a href="#to-two-one">Upgrading to 0.2.1</a></li></ul></nav>
     </div>
   </div>
   <p class="unseen" role="status" data-copied="Copied"></p>

@@ -176,6 +176,27 @@ async fn many_rows_with_one_long_title() -> laravel::Result<()> {
     Ok(())
 }
 
+each_database!(number_in_a_title);
+
+/// A number that belongs to another title isn't one of the package's.
+async fn number_in_a_title() -> laravel::Result<()> {
+    for (title, slug) in [
+        ("iphone", "iphone"),
+        ("iphone 15", "iphone-15"),
+        ("iphone", "iphone-2"),
+        ("iphone", "iphone-3"),
+        ("طلا", "طلا"),
+        ("طلا ۲", "طلا-2"),
+        ("طلا 999999999", "طلا-999999999"),
+        ("طلا", "طلا-3"),
+        ("طلا", "طلا-4"),
+    ] {
+        assert_eq!(post(title).await?.slug, slug);
+    }
+
+    Ok(())
+}
+
 each_database!(updating);
 
 async fn updating() -> laravel::Result<()> {
@@ -242,6 +263,15 @@ async fn on_update_and_scope() -> laravel::Result<()> {
     assert_eq!(link(&phone), "saat-apple");
     update!(phone { brand: None }).await?;
     assert_eq!(link(&phone), "saat");
+
+    // The number of a name isn't the package's, so it goes with the name.
+    let mut year = product(Some(1), "گزارش 1404", None).await?;
+    assert_eq!(link(&year), "gazarsh-1404");
+    update!(year {
+        name: "گزارش".to_owned()
+    })
+    .await?;
+    assert_eq!(link(&year), "gazarsh");
 
     // A slug by hand wins over the name in the same write.
     update!(phone {

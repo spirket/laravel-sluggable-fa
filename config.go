@@ -36,10 +36,14 @@ var (
 	current atomic.Pointer[Config]
 	// resolver is the function of [SettingsUsing], if any.
 	resolver atomic.Pointer[func(cfg *Config)]
-	// resolved is what the resolver's last answer became. It is used again only
-	// for an equal answer, to save reading its words again.
-	resolved atomic.Pointer[resolution]
+	// resolved is what the resolver's last answers became, the newest first. One
+	// is used again only for an equal answer, to save reading its words again.
+	// There are several, because the tenants of an application take turns.
+	resolved atomic.Pointer[[]resolution]
 )
+
+// kept is the most answers in resolved.
+const kept = 16
 
 type resolution struct {
 	base, asked, built *Config
@@ -86,23 +90,27 @@ func settings() *Config {
 
 	asked := base.clone()
 	(*change)(asked)
-	last := resolved.Load()
-	same := last != nil && last.base == base && last.asked.equal(asked)
-	if same && last.built != nil {
-		return last.built
+	var last []resolution
+	if known := resolved.Load(); known != nil {
+		last = *known
+	}
+	for _, r := range last {
+		if r.base == base && r.asked.equal(asked) {
+			return cmp.Or(r.built, base)
+		}
 	}
 	// The application can change its own map after this.
-	next := &resolution{base: base, asked: asked.clone()}
+	next := resolution{base: base, asked: asked.clone()}
 	built, err := asked.build(base)
 	if err == nil {
 		next.built = built
 	} else {
 		built = base
-		if !same {
-			slog.Error("The settings of slug.SettingsUsing can't be used, so the ones of the configuration are.", "error", err)
-		}
+		slog.Error("The settings of slug.SettingsUsing can't be used, so the ones of the configuration are.", "error", err)
 	}
-	resolved.Store(next)
+	// Two goroutines can lose each other's answer here, which is only read again.
+	answers := append([]resolution{next}, last[:min(len(last), kept-1)]...)
+	resolved.Store(&answers)
 
 	return built
 }

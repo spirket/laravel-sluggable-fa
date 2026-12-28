@@ -144,6 +144,18 @@ func TestManyRowsWithOneTitle(t *testing.T) {
 	})
 }
 
+// A number that belongs to another title isn't one of the package's.
+func TestNumberInATitle(t *testing.T) {
+	eachDatabase(t, func(t *testing.T, ctx context.Context) {
+		for _, row := range [][2]string{
+			{"iphone", "iphone"}, {"iphone 15", "iphone-15"}, {"iphone", "iphone-2"}, {"iphone", "iphone-3"},
+			{"طلا", "طلا"}, {"طلا ۲", "طلا-2"}, {"طلا 999999999", "طلا-999999999"}, {"طلا", "طلا-3"}, {"طلا", "طلا-4"},
+		} {
+			equal(t, post(t, ctx, row[0], "").Slug, row[1])
+		}
+	})
+}
+
 func TestUpdate(t *testing.T) {
 	eachDatabase(t, func(t *testing.T, ctx context.Context) {
 		post(t, ctx, "نقره", "")
@@ -208,6 +220,17 @@ func TestOnUpdateAndScope(t *testing.T) {
 		p.Brand = nil
 		must(t, model.Save(ctx, &p))
 		equal(t, *p.Link, "saat")
+
+		// The number of a name isn't the package's, so it goes with the name.
+		year := create(&one, "گزارش 1404", nil)
+		must(t, model.Update(ctx, &year, db.Values{"name": "گزارش"}))
+		equal(t, *year.Link, "gazarsh")
+		year.Name = "گزارش 1405"
+		must(t, model.Save(ctx, &year))
+		equal(t, *year.Link, "gazarsh-1405")
+		year.Name = "گزارش"
+		must(t, model.Save(ctx, &year))
+		equal(t, *year.Link, "gazarsh")
 
 		// A slug by hand wins over the name in the same write.
 		must(t, model.Update(ctx, &p, db.Values{"name": "کیف", "link": "هدیه تولد"}))
