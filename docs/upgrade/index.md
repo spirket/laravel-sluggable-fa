@@ -4,7 +4,7 @@ The changes that your application needs for each new version.
 
 The [changelog](https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md) has every change. No version until now needs a change in your code.
 
-## Upgrading to the next version
+## Upgrading to 0.2.2
 
 Slugs that are already saved don't change. New slugs can be different in these cases:
 

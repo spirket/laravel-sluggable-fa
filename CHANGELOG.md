@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
 - **Fast for repeated titles in big tables:** a title that another row had read the whole table in Go and on PostgreSQL, and loaded every slug that starts with it. In a table with millions of rows that took seconds, and in PHP it could run out of memory. Now the unique index answers each query: two for the first repeat, and about 35 for 100,000 rows with one title.
 - **A number in a title isn't the package's number:** a second «iphone» beside «iphone 15» becomes `iphone-2`, and not `iphone-16`. With `OnUpdate`, `on_update`, or `onUpdate`, «گزارش 1404» that becomes «گزارش» gets `گزارش`, and doesn't keep `گزارش-1404`.
