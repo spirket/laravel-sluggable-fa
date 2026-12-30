@@ -1,6 +1,6 @@
 # Upgrade Laravel Sluggable FA
 
-The changes that your application needs for each new version.
+See how Laravel Sluggable FA updates affect newly generated URLs and the numbering of repeated titles.
 
 The [changelog](https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md) has every change. No version until now needs a change in your code.
 

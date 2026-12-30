@@ -1,6 +1,6 @@
 # laravel-sluggable-fa
 
-> URL slugs from Persian (Farsi) text for Laravel PHP, Laravel Go (Golang), and Laravel Rust. The same slug for every keyboard, in Persian letters or Finglish, unique for each model.
+> Generate unique URL slugs from Persian titles in PHP, Go or Rust. Normalize Arabic and Persian letter variants and choose Persian or Finglish output.
 
 ## The guide
 
@@ -11,7 +11,7 @@
 - [Configure Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/settings/index.md): Choose the style, the separator, and the length of slugs for the whole application.
 - [Finglish slugs from Persian text](https://spirket.github.io/laravel-sluggable-fa/finglish/index.md): Write Persian slugs with Latin letters, and add the correct spelling of your own words.
 - [Limitations of Persian slugs](https://spirket.github.io/laravel-sluggable-fa/limits/index.md): The limits of Persian slugs, and how the package handles special letters and deleted rows.
-- [Upgrade Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/upgrade/index.md): The changes that your application needs for each new version.
+- [Upgrade Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/upgrade/index.md): See how Laravel Sluggable FA updates affect newly generated URLs and the numbering of repeated titles.
 
 ## راهنما
 
@@ -22,7 +22,7 @@
 - [تنظیمات Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/settings/index.md): سبک، جداکننده و طول اسلاگ را برای کل برنامه انتخاب کنید.
 - [اسلاگ فینگلیش از متن فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/finglish/index.md): اسلاگ فارسی را با حروف لاتین بنویسید و املای درست کلمه‌های خودتان را اضافه کنید.
 - [محدودیت‌های اسلاگ فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/limits/index.md): محدودیت‌های اسلاگ فارسی و رفتار پکیج با حروف خاص و ردیف‌های حذف‌شده.
-- [به‌روزرسانی Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/index.md): تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.
+- [به‌روزرسانی Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/index.md): ببینید بعد از ارتقای Laravel Sluggable FA ساخت اسلاگ جدید و شماره‌گذاری عنوان‌های تکراری چه تغییری می‌کند.
 
 ## Source
 

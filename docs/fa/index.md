@@ -1,6 +1,6 @@
-# اسلاگ فارسی لاراول: پکیج Laravel Sluggable FA برای PHP، Go و Rust
+# ساخت اسلاگ فارسی و فینگلیش در لاراول | Laravel Sluggable FA
 
-ساخت اسلاگ از متن فارسی برای Laravel PHP، Laravel Go و Laravel Rust. اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش و یکتا برای هر مدل.
+از عنوان فارسی مقاله یا محصول، اسلاگ یکتا بسازید. شیوهٔ نوشتن ی و ک عربی و فارسی را یکسان کنید و خروجی فارسی یا فینگلیش بگیرید.
 
 اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش.
 
@@ -11,4 +11,4 @@
 - [تنظیمات Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/settings/index.md): سبک، جداکننده و طول اسلاگ را برای کل برنامه انتخاب کنید.
 - [اسلاگ فینگلیش از متن فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/finglish/index.md): اسلاگ فارسی را با حروف لاتین بنویسید و املای درست کلمه‌های خودتان را اضافه کنید.
 - [محدودیت‌های اسلاگ فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/limits/index.md): محدودیت‌های اسلاگ فارسی و رفتار پکیج با حروف خاص و ردیف‌های حذف‌شده.
-- [به‌روزرسانی Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/index.md): تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.
+- [به‌روزرسانی Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/index.md): ببینید بعد از ارتقای Laravel Sluggable FA ساخت اسلاگ جدید و شماره‌گذاری عنوان‌های تکراری چه تغییری می‌کند.

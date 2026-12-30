@@ -1,8 +1,8 @@
 <div dir="rtl">
 
-# اسلاگ فارسی برای لاراول در PHP، Go و Rust
+# ساخت اسلاگ فارسی و فینگلیش در لاراول | Laravel Sluggable FA
 
-پکیج Laravel Sluggable FA از متن فارسی برای آدرس صفحه‌ها اسلاگ می‌سازد و آن را برای هر مدل یکتا نگه می‌دارد. این پکیج با [Laravel Go](https://github.com/laravel/go-framework)، [Laravel Rust](https://github.com/laravel/rust-framework) و [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳ کار می‌کند. [English](README.md)
+پکیج Laravel Sluggable FA از عنوان مقاله یا محصول، اسلاگ فارسی یا فینگلیش می‌سازد. تفاوت «ی» و «ک» فارسی و عربی را در نظر می‌گیرد و اسلاگ هر مدل را یکتا نگه می‌دارد. این پکیج با [Laravel Go](https://github.com/laravel/go-framework)، [Laravel Rust](https://github.com/laravel/rust-framework) و [Laravel برای PHP](https://github.com/laravel/framework) نسخه‌های ۱۰ تا ۱۳ کار می‌کند. [English](README.md)
 
 | عنوان | با حروف فارسی | فینگلیش |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # به‌روزرسانی Laravel Sluggable FA
 
-تغییرهایی که هر نسخه‌ی جدید در برنامه‌ی شما لازم دارد.
+ببینید بعد از ارتقای Laravel Sluggable FA ساخت اسلاگ جدید و شماره‌گذاری عنوان‌های تکراری چه تغییری می‌کند.
 
 همه‌ی تغییرات در [changelog](https://github.com/spirket/laravel-sluggable-fa/blob/main/CHANGELOG.md) آمده است. تاکنون هیچ نسخه‌ای به تغییر در کد شما نیاز نداشته است.
 

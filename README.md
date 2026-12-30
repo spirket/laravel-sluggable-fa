@@ -1,10 +1,10 @@
-# Laravel Sluggable FA: Persian slugs for PHP, Golang, and Rust
+# Laravel Sluggable FA — Persian and Finglish URL slugs
 
 [Packagist](https://packagist.org/packages/spirket/laravel-sluggable-fa) · [Documentation](https://spirket.github.io/laravel-sluggable-fa/) · [Releases](https://github.com/spirket/laravel-sluggable-fa/releases)
 
 ![laravel-sluggable-fa example](docs/images/overview.png)
 
-Laravel Sluggable FA makes URL slugs from Persian (Farsi) text and keeps them unique for each model. It works with [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
+Laravel Sluggable FA creates unique URL slugs for Laravel models from Persian titles. It normalizes Arabic and Persian letter variants and supports both Persian script and Finglish. It works with [Laravel Go](https://github.com/laravel/go-framework), [Laravel Rust](https://github.com/laravel/rust-framework), and [Laravel for PHP](https://github.com/laravel/framework), versions 10 to 13. [راهنمای فارسی](README.fa.md)
 
 | Title | Persian style | Finglish style |
 | --- | --- | --- |

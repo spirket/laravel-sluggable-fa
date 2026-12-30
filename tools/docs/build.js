@@ -35,9 +35,9 @@ const languages = {
     dir: "ltr",
     url: site,
     other: { lang: "fa", label: "فارسی" },
-    title: "Laravel Sluggable FA: Persian slugs for PHP, Golang, and Rust",
+    title: "Laravel Sluggable FA — Persian and Finglish URL slugs",
     description:
-      "URL slugs from Persian (Farsi) text for Laravel PHP, Laravel Go (Golang), and Laravel Rust. The same slug for every keyboard, in Persian letters or Finglish, unique for each model.",
+      "Generate unique URL slugs from Persian titles in PHP, Go or Rust. Normalize Arabic and Persian letter variants and choose Persian or Finglish output.",
     titles: {
       install: "Install Laravel Sluggable FA in PHP, Go, or Rust",
       models: "Persian slugs for Laravel models",
@@ -106,9 +106,9 @@ const languages = {
     dir: "rtl",
     url: `${site}fa/`,
     other: { lang: "en", label: "English" },
-    title: "اسلاگ فارسی لاراول: پکیج Laravel Sluggable FA برای PHP، Go و Rust",
+    title: "ساخت اسلاگ فارسی و فینگلیش در لاراول | Laravel Sluggable FA",
     description:
-      "ساخت اسلاگ از متن فارسی برای Laravel PHP، Laravel Go و Laravel Rust. اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش و یکتا برای هر مدل.",
+      "از عنوان فارسی مقاله یا محصول، اسلاگ یکتا بسازید. شیوهٔ نوشتن ی و ک عربی و فارسی را یکسان کنید و خروجی فارسی یا فینگلیش بگیرید.",
     titles: {
       install: "نصب Laravel Sluggable FA در PHP، Go یا Rust",
       models: "اسلاگ فارسی برای مدل‌های لاراول",
