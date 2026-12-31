@@ -6,6 +6,7 @@ rust-version = "1.99"
 authors = ["Morteza Negahi"]
 description = "URL slugs from Persian text for Laravel Rust models: Persian letters or Finglish, one slug for every keyboard."
 license = "MIT"
+homepage = "https://spirket.github.io/laravel-sluggable-fa/"
 repository = "https://github.com/spirket/laravel-sluggable-fa"
 keywords = ["laravel", "slug", "persian", "farsi", "finglish"]
 categories = ["internationalization", "text-processing", "web-programming"]
