@@ -2334,7 +2334,7 @@ dependencies = [
 
 [[package]]
 name = "laravel-sluggable-fa"
-version = "0.2.2"
+version = "1.0.0"
 dependencies = [
  "laravel-rust",
  "serde",
