@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+The first stable version. From now on, only a new major version can break your code. Nothing else changed since 0.2.2, and your slugs stay the same.
+
 ## 0.2.2
 
 - **Fast for repeated titles in big tables:** a title that another row had read the whole table in Go and on PostgreSQL, and loaded every slug that starts with it. In a table with millions of rows that took seconds, and in PHP it could run out of memory. Now the unique index answers each query: two for the first repeat, and about 35 for 100,000 rows with one title.
