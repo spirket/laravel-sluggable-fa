@@ -11,4 +11,5 @@
 - [تنظیمات Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/settings/index.md): سبک، جداکننده و طول اسلاگ را برای کل برنامه انتخاب کنید.
 - [اسلاگ فینگلیش از متن فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/finglish/index.md): اسلاگ فارسی را با حروف لاتین بنویسید و املای درست کلمه‌های خودتان را اضافه کنید.
 - [محدودیت‌های اسلاگ فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/limits/index.md): محدودیت‌های اسلاگ فارسی و رفتار پکیج با حروف خاص و ردیف‌های حذف‌شده.
+- [مهاجرت از eloquent-sluggable و laravel-persian-slug به Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/migrate/index.md): مدل‌های خود را از eloquent-sluggable، Laravel Persian Slug یا پکیج Spatie منتقل کنید و لینک‌های فعلی را نگه دارید.
 - [به‌روزرسانی Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/index.md): ببینید بعد از ارتقای Laravel Sluggable FA ساخت اسلاگ جدید و شماره‌گذاری عنوان‌های تکراری چه تغییری می‌کند.

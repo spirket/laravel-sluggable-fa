@@ -11,6 +11,7 @@
 - [Configure Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/settings/index.md): Choose the style, the separator, and the length of slugs for the whole application.
 - [Finglish slugs from Persian text](https://spirket.github.io/laravel-sluggable-fa/finglish/index.md): Write Persian slugs with Latin letters, and add the correct spelling of your own words.
 - [Limitations of Persian slugs](https://spirket.github.io/laravel-sluggable-fa/limits/index.md): The limits of Persian slugs, and how the package handles special letters and deleted rows.
+- [Migrate to Laravel Sluggable FA from eloquent-sluggable or Persian Slug](https://spirket.github.io/laravel-sluggable-fa/migrate/index.md): Move your models from eloquent-sluggable, Laravel Persian Slug, or Spatie's package, and keep the links that you already have.
 - [Upgrade Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/upgrade/index.md): See how Laravel Sluggable FA updates affect newly generated URLs and the numbering of repeated titles.
 
 ## راهنما
@@ -22,6 +23,7 @@
 - [تنظیمات Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/settings/index.md): سبک، جداکننده و طول اسلاگ را برای کل برنامه انتخاب کنید.
 - [اسلاگ فینگلیش از متن فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/finglish/index.md): اسلاگ فارسی را با حروف لاتین بنویسید و املای درست کلمه‌های خودتان را اضافه کنید.
 - [محدودیت‌های اسلاگ فارسی](https://spirket.github.io/laravel-sluggable-fa/fa/limits/index.md): محدودیت‌های اسلاگ فارسی و رفتار پکیج با حروف خاص و ردیف‌های حذف‌شده.
+- [مهاجرت از eloquent-sluggable و laravel-persian-slug به Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/migrate/index.md): مدل‌های خود را از eloquent-sluggable، Laravel Persian Slug یا پکیج Spatie منتقل کنید و لینک‌های فعلی را نگه دارید.
 - [به‌روزرسانی Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/fa/upgrade/index.md): ببینید بعد از ارتقای Laravel Sluggable FA ساخت اسلاگ جدید و شماره‌گذاری عنوان‌های تکراری چه تغییری می‌کند.
 
 ## Source

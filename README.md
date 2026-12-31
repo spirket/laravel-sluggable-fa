@@ -134,6 +134,8 @@ This table has an example of each option, with the slug that is saved:
 
 The [guide](https://spirket.github.io/laravel-sluggable-fa/models/#examples) has the code of each example in Go, Rust, and PHP.
 
+If your models use another slug package, see [Migrating from other packages](https://spirket.github.io/laravel-sluggable-fa/migrate/).
+
 ## Finding a model
 
 The package cleans the text in the same way as a title, so a link that someone typed with an Arabic keyboard also finds its page.

@@ -45,11 +45,12 @@ const languages = {
       text: "Make a slug from Persian text",
       settings: "Configure Laravel Sluggable FA",
       finglish: "Finglish slugs from Persian text",
+      migrate: "Migrate to Laravel Sluggable FA from eloquent-sluggable or Persian Slug",
       upgrade: "Upgrade Laravel Sluggable FA",
       limits: "Limitations of Persian slugs",
     },
-    groups: { "Get started": ["install", "models"], Usage: ["find", "text"], Configuration: ["settings", "finglish"], Reference: ["limits", "upgrade"] },
-    headline: "Persian slugs for Laravel in Rust, Go, and PHP",
+    groups: { "Get started": ["install", "models"], Usage: ["find", "text"], Configuration: ["settings", "finglish"], Reference: ["limits", "migrate", "upgrade"] },
+    headline: "Persian slugs for Laravel in PHP, Go, and Rust",
     lead: "The same slug for every keyboard, in Persian letters or Finglish.",
     start: "Start with the install",
     choose: "Choose your language. Every example follows it.",
@@ -116,11 +117,12 @@ const languages = {
       text: "ساخت اسلاگ از متن فارسی",
       settings: "تنظیمات Laravel Sluggable FA",
       finglish: "اسلاگ فینگلیش از متن فارسی",
+      migrate: "مهاجرت از eloquent-sluggable و laravel-persian-slug به Laravel Sluggable FA",
       upgrade: "به‌روزرسانی Laravel Sluggable FA",
       limits: "محدودیت‌های اسلاگ فارسی",
     },
-    groups: { شروع: ["install", "models"], استفاده: ["find", "text"], تنظیمات: ["settings", "finglish"], مرجع: ["limits", "upgrade"] },
-    headline: "اسلاگ فارسی برای لاراول در Rust، Go و PHP",
+    groups: { شروع: ["install", "models"], استفاده: ["find", "text"], تنظیمات: ["settings", "finglish"], مرجع: ["limits", "migrate", "upgrade"] },
+    headline: "اسلاگ فارسی برای لاراول در PHP، Go و Rust",
     lead: "اسلاگ یکسان برای همه‌ی کیبوردها، با حروف فارسی یا فینگلیش.",
     start: "شروع با نصب",
     choose: "زبان خود را انتخاب کنید. همه‌ی مثال‌ها با همان زبان نشان داده می‌شوند.",
@@ -395,7 +397,11 @@ function layout(id, { at = "", title, headline = title, description, kind, main 
   <meta property="og:title" content="${escape(title)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:url" content="${text.url}${at}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="${site}images/social.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="${escape(text.title)}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" type="text/markdown" href="${text.url}${at}index.md">
   <script type="application/ld+json">${linked(id, at, headline, description)}</script>
   <link rel="icon" href="${up}images/icon.svg" type="image/svg+xml">
