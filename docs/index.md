@@ -11,4 +11,5 @@ The same slug for every keyboard, in Persian letters or Finglish.
 - [Configure Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/settings/index.md): Choose the style, the separator, and the length of slugs for the whole application.
 - [Finglish slugs from Persian text](https://spirket.github.io/laravel-sluggable-fa/finglish/index.md): Write Persian slugs with Latin letters, and add the correct spelling of your own words.
 - [Limitations of Persian slugs](https://spirket.github.io/laravel-sluggable-fa/limits/index.md): The limits of Persian slugs, and how the package handles special letters and deleted rows.
+- [Migrate to Laravel Sluggable FA from eloquent-sluggable or Persian Slug](https://spirket.github.io/laravel-sluggable-fa/migrate/index.md): Move your models from eloquent-sluggable, Laravel Persian Slug, or Spatie's package, and keep the links that you already have.
 - [Upgrade Laravel Sluggable FA](https://spirket.github.io/laravel-sluggable-fa/upgrade/index.md): See how Laravel Sluggable FA updates affect newly generated URLs and the numbering of repeated titles.

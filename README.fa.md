@@ -140,6 +140,8 @@ class Post extends Model
 
 کد هر مثال در Go، Rust و PHP در [راهنما](https://spirket.github.io/laravel-sluggable-fa/fa/models/#examples) آمده است.
 
+اگر مدل‌های شما از پکیج دیگری استفاده می‌کنند، [راهنمای مهاجرت](https://spirket.github.io/laravel-sluggable-fa/fa/migrate/) را ببینید.
+
 ## پیدا کردن مدل
 
 پکیج متن را مانند عنوان پاک‌سازی می‌کند، بنابراین لینکی که با کیبورد عربی نوشته شده باشد هم صفحه‌ی خود را پیدا می‌کند.
