@@ -1,7 +1,10 @@
 {
     "name": "spirket/laravel-sluggable-fa",
-    "description": "URL slugs from Persian text for Eloquent models: Persian letters or Finglish, one slug for every keyboard.",
-    "keywords": ["laravel", "slug", "sluggable", "persian", "farsi", "finglish", "eloquent", "seo", "iran"],
+    "description": "Persian (Farsi) slugs for Laravel Eloquent models: unique, SEO-friendly URL slugs in Persian letters or Finglish, one slug for every keyboard.",
+    "keywords": [
+        "laravel", "slug", "sluggable", "slugify", "slugs", "persian", "farsi", "finglish", "persian-slug",
+        "farsi-slug", "laravel-slug", "laravel-sluggable", "unique-slug", "url", "eloquent", "seo", "iran"
+    ],
     "homepage": "https://spirket.github.io/laravel-sluggable-fa/",
     "license": "MIT",
     "authors": [
